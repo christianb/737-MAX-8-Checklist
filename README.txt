@@ -70,6 +70,8 @@ USING IT
 - Open the menu for Practice, Flight debrief, the Flight deck, the
   Glossary and more.
 - Open Settings for View, Steps, Step info, Map, Appearance and Clear.
+- Clear in the top bar clears ticks only; Clear in Settings clears the
+  whole flight.
 - For a next leg, choose Turnaround in Flight setup or Settings.
 - In Flow view on a computer, Space means done, the left arrow goes back
   and S skips.
