@@ -34,7 +34,7 @@ WHAT'S NEW IN 3.0
   is up. Turn the chime off in Settings.
 - Flight strip: Your route and departure clearance sit at the top of
   every checklist page. Tap it to fill in the runway, departure,
-  transition, initial altitude, squawk and frequencies, or to jot down
+  transition, squawk and frequencies, or to jot down
   notes. Steps that use a value show it, for example the squawk on the
   transponder step.
 - iFly panel states: Loaded a panel state from the iFly EFB? Pick it in
