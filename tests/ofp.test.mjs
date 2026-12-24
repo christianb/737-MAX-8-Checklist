@@ -179,6 +179,16 @@ test('wet surface selects wet vref and falls back to dry when missing',()=>{
   assert.equal(fallback.R.vref,'140');
 });
 
+test('full JSON OFP reads departure transition altitude and arrival transition level in feet',()=>{
+  const r=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',trans_alt:'6000'},
+    destination:{icao_code:'EHAM',elevation:'-11',trans_level:'4000'}
+  }));
+  assert.equal(r.err,undefined);
+  assert.equal(r.R.ta,'6000');
+  assert.equal(r.R.tl,'4000');
+});
+
 test('no TLR and no plan_html leaves landing fields absent and land false',()=>{
   const r=ofpRead(baseOfp({}));
   assert.equal(r.err,undefined);
