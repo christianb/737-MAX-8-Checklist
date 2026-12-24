@@ -14,9 +14,16 @@ WHAT'S NEW IN 3.0
 - SimBrief import: Enter your SimBrief username in the Flight strip or
   Flight setup and press Import latest flight to fill the route,
   runway, departure, fuel, ZFW, reserves, cost index, cruise wind, ISA
-  deviation and transition levels. The CDU step shows them by CDU page.
-  No password is needed. Offline, drop a saved SimBrief OFP file on the
-  Flight setup card instead.
+  deviation, transition levels and landing altitude. When SimBrief
+  runway analysis is included, landing flaps, VREF and autobrake also
+  fill the Arrival data, using the OFP landing performance text when
+  the structured fields are generic; minimums stay from your chart.
+  Values changed in SimBrief's separate Performance & Tools landing
+  calculator are not in the flight plan SimBrief shares; paste its
+  LANDING PERFORMANCE block in Arrival data to fill landing flaps,
+  VREF and autobrake. The CDU step shows them by CDU page. No password
+  is needed. Offline, drop a saved SimBrief OFP file on the Flight
+  setup card instead.
 - CDU walkthrough: On the CDU step, Walk me through the CDU shows
   each CDU page from IDENT to PRE-FLT COMPLETE, the keys to press and
   your values.

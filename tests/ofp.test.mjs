@@ -1,0 +1,258 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const REAL_LANDING = `LANDING PERFORMANCE
+B-2131 B737 MAX 8 166 SEATS LEAP-1B28
+
+RUNWAY AND WEATHER:
+   APT    EHAM/AMS     WIND     250/18
+   RWY       27/+0     HW/XW     17/ 6
+   LENGTH    11329     OAT          11
+   LDA       11329     QNH       30.06
+   ELEV        -11     RWY COND    DRY
+
+INPUTS:
+   WEIGHT    134.4     FLAPS        30
+   VREF ADD      5     BRAKES     AUTO
+   METHOD INFLIGHT     REVERSE     YES
+
+OUTPUTS:
+   ACTUAL LANDING DISTANCE     6805 FT
+   FACTORED LANDING DISTANCE   8632 FT
+   FACTORED DISTANCE MARGIN    2697 FT
+
+   RWY LIM   152.8     FLAPS        30
+   VAPP        144     BRAKES  A/BRK 1
+
+MESSAGES:
+NONE`;
+
+const HTML_OFP = `<html><body><script>var decoy="LANDING PERFORMANCE VAPP 250 BRAKES 3";</script><style>.x{content:"FLAPS 5"}</style><h1>TAKEOFF PERFORMANCE</h1><div>FLAPS 5 V1 145</div><div class="ofp"><pre>${REAL_LANDING}</pre></div></body></html>`;
+
+const ENTITY_HTML = `<div><script>var x="VAPP 200 BRAKES 3";</script><style>.VAPP{color:red}</style>
+<h1>TAKEOFF PERFORMANCE</h1>
+<p>FLAPS&nbsp;5 V1&nbsp;145</p>
+<h2>LANDING&nbsp;PERFORMANCE</h2>
+<p>RWY&nbsp;LIM&nbsp;152.8&nbsp;FLAPS&nbsp;30</p>
+<p>INPUTS:&nbsp;FLAPS&nbsp;30</p>
+<p>VAPP&nbsp;144&nbsp;VREF&nbsp;ADD&nbsp;5</p>
+<p>BRAKES&nbsp;A/BRK&nbsp;1</p>
+<p>MESSAGES:&nbsp;NONE</p></div>`;
+
+class XmlEl {
+  constructor(name){this.localName=String(name).replace(/^.*:/,'');this.children=[];this._text=''}
+  get textContent(){return this.children.length?this.children.map(c=>c.textContent).join(''):this._text}
+  getElementsByTagName(n){const out=[];(function walk(e){for(const c of e.children){if(c.localName===n)out.push(c);walk(c)}})(this);return out}
+}
+
+const decodeXml=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
+
+class DOMParserStub {
+  parseFromString(s){
+    const root=new XmlEl('#document'),stack=[root];let i=0;s=String(s);
+    while(i<s.length){
+      if(s[i]!=='<'){
+        const j=s.indexOf('<',i),k=j<0?s.length:j,txt=s.slice(i,k);
+        if(txt)stack[stack.length-1]._text+=decodeXml(txt);
+        i=k;continue;
+      }
+      if(s.startsWith('<![CDATA[',i)){
+        const j=s.indexOf(']]>',i),k=j<0?s.length:j;
+        stack[stack.length-1]._text+=s.slice(i+9,k);
+        i=j<0?s.length:j+3;continue;
+      }
+      if(s.startsWith('<!--',i)){const j=s.indexOf('-->',i);i=j<0?s.length:j+3;continue}
+      if(s.startsWith('<?',i)||s.startsWith('<!',i)){const j=s.indexOf('>',i);i=j<0?s.length:j+1;continue}
+      if(s.startsWith('</',i)){const j=s.indexOf('>',i);stack.pop();i=j<0?s.length:j+1;continue}
+      const j=s.indexOf('>',i),raw=s.slice(i+1,j),self=/\/\s*$/.test(raw),name=raw.replace(/\/\s*$/,'').trim().split(/\s+/)[0];
+      const el=new XmlEl(name);stack[stack.length-1].children.push(el);
+      if(!self)stack.push(el);
+      i=j+1;
+    }
+    const documentElement=root.children[0]||new XmlEl('root');
+    return {documentElement,getElementsByTagName:n=>{const out=[];(function walk(e){for(const c of e.children){if(c.localName===n)out.push(c);walk(c)}})(root);return out}};
+  }
+}
+
+const src=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const start=src.indexOf('function ofpLandHtml'),end=src.indexOf('function ofpFile',start);
+if(start<0||end<0)throw new Error('Could not extract ofp helpers from index.html');
+const {ofpLandHtml,ofpRead}=new Function('DOMParser',src.slice(start,end)+'\nreturn {ofpLandHtml,ofpRead};')(DOMParserStub);
+
+const baseOfp=over=>JSON.stringify({
+  fetch:{status:'Success'},
+  origin:{icao_code:'EGLL',elevation:'80'},
+  destination:{icao_code:'EHAM',elevation:'-11'},
+  ...over
+});
+
+test('ofpLandHtml reads the real SimBrief landing performance block',()=>{
+  assert.deepEqual(ofpLandHtml(REAL_LANDING),{ldgflaps:'30',vref:'139',ab:'1'});
+});
+
+test('ofpLandHtml reads FLAPS 40 from the landing performance block',()=>{
+  const landing40=REAL_LANDING.replace(/FLAPS\s+30/g,'FLAPS        40');
+  assert.deepEqual(ofpLandHtml(landing40),{ldgflaps:'40',vref:'139',ab:'1'});
+});
+
+test('ofpLandHtml reads the Wet EHAM FLAPS 40 block with VREF ADD 5',()=>{
+  const block=REAL_LANDING.replace(/WIND\s+250\/18/,'WIND     240/18').replace(/HW\/XW\s+17\/ 6/,'HW/XW     16/ 8').replace(/QNH\s+30\.06/,'QNH       30.03').replace(/RWY COND\s+DRY/,'RWY COND    WET').replace(/FLAPS\s+30/g,'FLAPS        40').replace(/VAPP\s+144/,'VAPP        137');
+  assert.deepEqual(ofpLandHtml(block),{ldgflaps:'40',vref:'132',ab:'1'});
+});
+
+test('plan_html landing values override structured TLR landing values',()=>{
+  const landing40=REAL_LANDING.replace(/FLAPS\s+30/g,'FLAPS        40');
+  const html40=HTML_OFP.replace(REAL_LANDING,landing40);
+  const r=ofpRead(baseOfp({
+    tlr:{landing:{
+      conditions:{surface_condition:'DRY',flap_setting:'30'},
+      distance_dry:{flap_setting:'30',brake_setting:'AUTO 2',speeds_vref:'139'}
+    }},
+    text:{plan_html:html40}
+  }));
+  assert.equal(r.err,undefined);
+  assert.equal(r.land,true);
+  assert.equal(r.R.ldgflaps,'40');
+  assert.equal(r.R.vref,'139');
+  assert.equal(r.R.ab,'1');
+  assert.equal(Object.hasOwn(r.R,'mins'),false);
+});
+
+test('full JSON OFP fills landing data from plan_html when structured TLR is generic',()=>{
+  const r=ofpRead(baseOfp({
+    tlr:{landing:{
+      conditions:{surface_condition:'DRY',flap_setting:'LDG'},
+      distance_dry:{flap_setting:'LDG',brake_setting:'MAX MAN'}
+    }},
+    text:{plan_html:HTML_OFP}
+  }));
+  assert.equal(r.err,undefined);
+  assert.equal(r.land,true);
+  assert.equal(r.R.landalt,'-11');
+  assert.equal(r.R.ldgflaps,'30');
+  assert.equal(r.R.vref,'139');
+  assert.equal(r.R.ab,'1');
+  assert.equal(Object.hasOwn(r.R,'mins'),false);
+});
+
+test('ofpLandHtml strips HTML tags, script/style blocks and entities',()=>{
+  assert.deepEqual(ofpLandHtml(ENTITY_HTML),{ldgflaps:'30',vref:'139',ab:'1'});
+});
+
+test('JSON OFP uses structured numeric TLR and normalizes brake prefixes',()=>{
+  const r=ofpRead(baseOfp({
+    tlr:{landing:{
+      conditions:{surface_condition:'DRY'},
+      distance_dry:{flap_setting:'30',brake_setting:'AUTO 2',speeds_vref:'142'}
+    }}
+  }));
+  assert.equal(r.land,true);
+  assert.equal(r.R.ldgflaps,'30');
+  assert.equal(r.R.vref,'142');
+  assert.equal(r.R.ab,'2');
+  const r2=ofpRead(baseOfp({
+    tlr:{landing:{
+      conditions:{surface_condition:'DRY'},
+      distance_dry:{flap_setting:'30',brake_setting:'A/BRK 1',speeds_vref:'142'}
+    }}
+  }));
+  assert.equal(r2.R.ab,'1');
+});
+
+test('wet surface selects wet vref and falls back to dry when missing',()=>{
+  const wet=ofpRead(baseOfp({
+    tlr:{landing:{
+      conditions:{surface_condition:'WET'},
+      distance_dry:{speeds_vref:'140'},
+      distance_wet:{speeds_vref:'150'}
+    }}
+  }));
+  assert.equal(wet.R.vref,'150');
+  const fallback=ofpRead(baseOfp({
+    tlr:{landing:{
+      conditions:{surface_condition:'WET'},
+      distance_dry:{speeds_vref:'140'},
+      distance_wet:{}
+    }}
+  }));
+  assert.equal(fallback.R.vref,'140');
+});
+
+test('no TLR and no plan_html leaves landing fields absent and land false',()=>{
+  const r=ofpRead(baseOfp({}));
+  assert.equal(r.err,undefined);
+  assert.equal(r.land,false);
+  for(const k of ['ldgflaps','vref','ab'])assert.equal(Object.hasOwn(r.R,k),false);
+});
+
+test('generic LDG and MAX MAN without plan_html are not guessed',()=>{
+  const r=ofpRead(baseOfp({
+    tlr:{landing:{
+      conditions:{surface_condition:'DRY',flap_setting:'LDG'},
+      distance_dry:{flap_setting:'LDG',brake_setting:'MAX MAN'}
+    }}
+  }));
+  assert.equal(r.land,false);
+  for(const k of ['ldgflaps','vref','ab'])assert.equal(Object.hasOwn(r.R,k),false);
+});
+
+test('XML OFP returns structured landing values',()=>{
+  const xml=`<?xml version="1.0"?>
+<ofp>
+  <fetch><status>Success</status></fetch>
+  <origin><icao_code>EGLL</icao_code><elevation>80</elevation></origin>
+  <destination><icao_code>EHAM</icao_code><elevation>-11</elevation></destination>
+  <tlr><landing>
+    <conditions><surface_condition>DRY</surface_condition><flap_setting>30</flap_setting></conditions>
+    <distance_dry><speeds_vref>142</speeds_vref><flap_setting>30</flap_setting><brake_setting>AUTO 2</brake_setting></distance_dry>
+  </landing></tlr>
+</ofp>`;
+  const r=ofpRead(xml);
+  assert.equal(r.err,undefined);
+  assert.equal(r.land,true);
+  assert.equal(r.R.landalt,'-11');
+  assert.equal(r.R.ldgflaps,'30');
+  assert.equal(r.R.vref,'142');
+  assert.equal(r.R.ab,'2');
+});
+
+test('XML OFP reads plan_html CDATA when structured TLR is generic',()=>{
+  const xml=`<ofp>
+  <fetch><status>Success</status></fetch>
+  <origin><icao_code>EGLL</icao_code></origin>
+  <destination><icao_code>EHAM</icao_code><elevation>-11</elevation></destination>
+  <tlr><landing><conditions><surface_condition>DRY</surface_condition><flap_setting>LDG</flap_setting></conditions><distance_dry><brake_setting>MAX MAN</brake_setting></distance_dry></landing></tlr>
+  <text><plan_html><![CDATA[${HTML_OFP}]]></plan_html></text>
+</ofp>`;
+  const r=ofpRead(xml);
+  assert.equal(r.err,undefined);
+  assert.equal(r.land,true);
+  assert.equal(r.R.landalt,'-11');
+  assert.equal(r.R.ldgflaps,'30');
+  assert.equal(r.R.vref,'139');
+  assert.equal(r.R.ab,'1');
+});
+
+test('ofpLandHtml ignores FULL/LDG, out-of-range values and takeoff FLAPS decoy',()=>{
+  const decoy=`TAKEOFF PERFORMANCE
+INPUTS: FLAPS 5
+RUNWAY: FLAPS 5
+LANDING PERFORMANCE
+INPUTS: FLAPS FULL BRAKES MAX MAN
+OUTPUTS: RWY LIM 152.8 FLAPS lDG
+VAPP 300 VREF ADD 5
+MESSAGES: NONE`;
+  assert.deepEqual(ofpLandHtml(decoy),{});
+  assert.deepEqual(ofpLandHtml(`LANDING PERFORMANCE
+RWY LIM 152.8 FLAPS 50
+INPUTS: FLAPS 50
+VREF 300
+MESSAGES: NONE`),{});
+});
+
+test('ofpLandHtml returns empty object for absent or non-landing HTML',()=>{
+  assert.deepEqual(ofpLandHtml(''),{});
+  assert.deepEqual(ofpLandHtml('<div>TAKEOFF PERFORMANCE FLAPS 5 VAPP 144</div>'),{});
+  assert.deepEqual(ofpLandHtml('<div>NO PERFORMANCE SECTION</div>'),{});
+});
