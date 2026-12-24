@@ -78,7 +78,7 @@ class DOMParserStub {
 const src=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const start=src.indexOf('function ofpLandHtml'),end=src.indexOf('function ofpFile',start);
 if(start<0||end<0)throw new Error('Could not extract ofp helpers from index.html');
-const {ofpLandHtml,ofpRead}=new Function('DOMParser',src.slice(start,end)+'\nreturn {ofpLandHtml,ofpRead};')(DOMParserStub);
+const {ofpLandHtml,ofpTakeoffHtml,ofpRead}=new Function('DOMParser',src.slice(start,end)+'\nreturn {ofpLandHtml,ofpTakeoffHtml,ofpRead};')(DOMParserStub);
 
 const baseOfp=over=>JSON.stringify({
   fetch:{status:'Success'},
@@ -255,4 +255,49 @@ test('ofpLandHtml returns empty object for absent or non-landing HTML',()=>{
   assert.deepEqual(ofpLandHtml(''),{});
   assert.deepEqual(ofpLandHtml('<div>TAKEOFF PERFORMANCE FLAPS 5 VAPP 144</div>'),{});
   assert.deepEqual(ofpLandHtml('<div>NO PERFORMANCE SECTION</div>'),{});
+});
+
+test('ofpTakeoffHtml reads the real SimBrief takeoff performance block',()=>{
+  const block=`TAKEOFF PERFORMANCE N359SB A350-900 TRENT XWB-84
+
+RUNWAY AND WEATHER:
+   APT KJFK/JFK     WIND     150/11
+   RWY 13R/+0       HW/XW     10/ 5
+   TORA 14511       OAT          24
+   QNH 1021         ELEV         13
+
+INPUTS:
+   WEIGHT 590.8     FLAPS AUTO
+   THRUST AUTO      BLEEDS AUTO
+   FLEX/ATM AUTO    A/ICE AUTO
+
+OUTPUTS:
+   FLAPS 1          V1 160
+   THRUST FLEX      VR 168
+   SEL TEMP 49      V2 175
+
+RWY LIM 590.8      BLEEDS ON
+LIM CODE FIELD     A/ICE OFF
+
+MESSAGES: NONE`;
+  assert.deepEqual(ofpTakeoffHtml(block),{toflaps:'1',v1:'160',vr:'168',v2:'175'});
+});
+
+test('ofpTakeoffHtml strips HTML and entities',()=>{
+  const html=`<script>var x="TAKEOFF PERFORMANCE FLAPS 5 V1 100 VR 101 V2 102";</script><style>.x{content:"FLAPS 25"}</style><div><h2>TAKEOFF&nbsp;PERFORMANCE</h2><p>INPUTS: FLAPS&nbsp;AUTO</p><p>OUTPUTS: FLAPS&nbsp;15 V1&nbsp;145 VR&nbsp;148 V2&nbsp;152</p><p>MESSAGES:&nbsp;NONE</p></div>`;
+  assert.deepEqual(ofpTakeoffHtml(html),{toflaps:'15',v1:'145',vr:'148',v2:'152'});
+});
+
+test('ofpTakeoffHtml ignores invalid flaps, out-of-range speeds and other sections',()=>{
+  assert.deepEqual(ofpTakeoffHtml(`LANDING PERFORMANCE
+FLAPS 30 V1 145 VR 148 V2 152
+MESSAGES: NONE`),{});
+  assert.deepEqual(ofpTakeoffHtml(`TAKEOFF PERFORMANCE
+OUTPUTS: FLAPS 30 V1 300 VR 40 V2 151
+MESSAGES: NONE`),{v2:'151'});
+  assert.deepEqual(ofpTakeoffHtml(`TAKEOFF PERFORMANCE
+TAKEOFF PERFORMANCE
+OUTPUTS: FLAPS 5 V1 145 VR 148 V2 152
+MESSAGES: NONE`),{});
+  assert.deepEqual(ofpTakeoffHtml(''),{});
 });

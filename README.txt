@@ -21,7 +21,9 @@ WHAT'S NEW IN 3.0
   Values changed in SimBrief's separate Performance & Tools landing
   calculator are not in the flight plan SimBrief shares; paste its
   LANDING PERFORMANCE block in Arrival data to fill landing flaps,
-  VREF and autobrake. The CDU step shows them by CDU page. No password
+  VREF and autobrake. The same applies to the takeoff calculator: paste
+  its TAKEOFF PERFORMANCE block in Takeoff data to fill takeoff flaps,
+  V1, VR and V2. The CDU step shows them by CDU page. No password
   is needed. Offline, drop a saved SimBrief OFP file on the Flight
   setup card instead.
 - CDU walkthrough: On the CDU step, Walk me through the CDU shows
