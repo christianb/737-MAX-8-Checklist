@@ -70,7 +70,7 @@ files, so it will not run there.
 USING IT
 - Tick a step to complete it, or press Flow view for one step at a time.
 - Select a step to open its details and see the control on the map.
-- Set Approach type and Arrival data on the Arrival page.
+- Set Approach type on the Arrival page and Arrival data in Flight setup.
 - Press the red Emergency button for memory items, quick reference and
   non-normal procedures.
 - Press Ctrl K to find a step or control.
