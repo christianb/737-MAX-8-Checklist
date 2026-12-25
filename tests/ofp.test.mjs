@@ -595,13 +595,24 @@ test('JSON OFP converts KG fuel and weights to LB',()=>{
     weights:{est_zfw:'60000',est_tow:'80000',cargo:'3000'}
   }));
   assert.equal(r.err,undefined);
-  assert.equal(r.R.fuel,'11023');
+  assert.equal(r.R.fuel,'11.1');
   assert.equal(r.R.zfw,'132.3');
   assert.equal(r.R.resv,'5.6');
-  assert.equal(r.R.mintof,'8818');
+  assert.equal(r.R.mintof,'8.9');
   assert.equal(r.R.tow,'176.4');
   assert.equal(r.R.cargo,'6.6');
   assert.equal(Object.hasOwn(r.R,'fu'),false);
+});
+
+test('JSON OFP stores LB plan fuel and min takeoff fuel in 1000 LB',()=>{
+  const r=ofpRead(baseOfp({
+    params:{units:'lbs'},
+    fuel:{plan_ramp:'12500',reserve:'5200',min_takeoff:'9800'}
+  }));
+  assert.equal(r.err,undefined);
+  assert.equal(r.R.fuel,'12.5');
+  assert.equal(r.R.resv,'5.2');
+  assert.equal(r.R.mintof,'9.8');
 });
 
 
