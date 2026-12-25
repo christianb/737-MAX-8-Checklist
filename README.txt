@@ -19,8 +19,8 @@ WHAT'S NEW IN 3.0
   performance fields stay empty after import; their values come from the
   actual SimBrief Performance & Tools calculations, not the flight plan.
   Copy a TAKEOFF PERFORMANCE block and press Read takeoff from SimBrief
-  in Takeoff Performance to fill takeoff flaps, V1, VR, V2, QNH and
-  runway heading. Copy a LANDING PERFORMANCE block and press Read landing
+  in Takeoff Performance to fill takeoff flaps, V1, VR, V2, QNH,
+  runway heading and runway slope. Copy a LANDING PERFORMANCE block and press Read landing
   from SimBrief in Arrival data to fill landing runway, Arrival QNH,
   landing flaps, VREF and autobrake. Minimums stay from your chart. Allow
   clipboard permission if your browser asks or blocks the read. The CDU
