@@ -1280,3 +1280,26 @@ test('JSON OFP ignores absent or invalid STAR values',()=>{
   assert.equal(Object.hasOwn(dct.R,'star'),false);
   assert.equal(Object.hasOwn(dct.R,'startrans'),false);
 });
+
+test('CDU N1 LIMIT highlights takeoff thrust and leaves climb derates at their default',()=>{
+  const cs=src.indexOf('function cdwSteps'),ce=src.indexOf('function cdwScreen',cs);
+  if(cs<0||ce<0)throw new Error('Could not extract cdwSteps from index.html');
+  const run=thrust=>new Function('S','cdwLegs','cdwAirac','cdwPos','cdwDay','ofpSlope','ofpWind','ofpSel','ofpOat','ofpThrust',`${src.slice(cs,ce)}\nreturn cdwSteps();`)(
+    {set:{thrust,sel:'54',oat:'13'},flight:{}},
+    ()=>[],()=>null,()=>'',()=>'',
+    ofpSlope,ofpWind,ofpSel,ofpOat,ofpThrust
+  );
+  const hasSelU=v=>v==null?false:typeof v==='string'?false:Array.isArray(v)?v.some(hasSelU):v.u!=null?String(v.u).includes('<SEL>'):false;
+  for(const [thrust,hl,rowIdx] of [['TO',['2L'],1],['TO-1',['3L'],2],['TO-2',['4L'],3]]){
+    const step=run(thrust).find(x=>x.pg==='N1 LIMIT');
+    assert.ok(step,thrust);
+    assert.equal(JSON.stringify(step.s).includes('<SEL>'),false,`${thrust} JSON`);
+    for(let i=1;i<=3;i++){
+      const right=step.s.r[i][3];
+      assert.equal(JSON.stringify(right).includes('<SEL>'),false,`${thrust} climb row ${i} right`);
+      assert.equal(hasSelU(right),false,`${thrust} climb row ${i} SEL wrapper`);
+    }
+    assert.match(JSON.stringify(step.s.r[rowIdx][1]),/"u":"<ACT>"/,thrust);
+    assert.deepEqual(step.s.hl,hl,thrust);
+  }
+});
