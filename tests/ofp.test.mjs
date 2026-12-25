@@ -560,7 +560,7 @@ test('perfErr detects wrong performance block in both directions',()=>{
 RUNWAY AND WEATHER:
 QNH 1021
 OUTPUTS: FLAPS 5 V1 145 VR 148 V2 152
-MESSAGES: NONE`),'That is takeoff performance data. Use Read takeoff from SimBrief in Takeoff data.');
+MESSAGES: NONE`),'That is takeoff performance data. Use Read takeoff from SimBrief in Takeoff Performance.');
 });
 
 test('perfErr reports unrecognized text for both kinds',()=>{

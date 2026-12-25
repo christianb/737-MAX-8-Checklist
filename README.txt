@@ -24,7 +24,7 @@ WHAT'S NEW IN 3.0
   LANDING PERFORMANCE block, then in Arrival data press Read landing
   from SimBrief to fill landing flaps, VREF and autobrake. The same
   applies to the takeoff calculator: copy its TAKEOFF PERFORMANCE block,
-  then in Takeoff data press Read takeoff from SimBrief to fill takeoff
+  then in Takeoff Performance press Read takeoff from SimBrief to fill takeoff
   flaps, V1, VR, V2, QNH and runway heading. Allow clipboard permission
   if your browser asks or blocks the read. The CDU step shows them by
   CDU page. No password is needed. Offline, drop a saved SimBrief OFP
