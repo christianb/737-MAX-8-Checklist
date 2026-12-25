@@ -20,9 +20,10 @@ WHAT'S NEW IN 3.0
   actual SimBrief Performance & Tools calculations, not the flight plan.
   Copy a TAKEOFF PERFORMANCE block and press Read takeoff from SimBrief
   in Takeoff Performance to fill takeoff flaps, V1, VR, V2, QNH,
-  runway heading and runway slope. Copy a LANDING PERFORMANCE block and press Read landing
-  from SimBrief in Arrival data to fill landing runway, Arrival QNH,
-  landing flaps, VREF and autobrake. Minimums stay from your chart. Allow
+  runway heading, runway slope and runway wind. Copy a LANDING
+  PERFORMANCE block and press Read landing from SimBrief in Arrival data
+  to fill landing runway, Arrival QNH, landing flaps, VREF and autobrake.
+  Minimums stay from your chart. Allow
   clipboard permission if your browser asks or blocks the read. The CDU
   step shows imported values by CDU page. No password is needed. Weights
   and fuel in Loading are in 1000 LB; SimBrief plans in KG are converted
