@@ -101,7 +101,7 @@ test('ofpLandHtml reads the Wet EHAM FLAPS 40 block with VREF ADD 5',()=>{
   assert.deepEqual(ofpLandHtml(block),{ldgflaps:'40',vref:'132',ab:'1',ldgrwy:'27',arrqnh:'30.03'});
 });
 
-test('plan_html landing values override structured TLR landing values',()=>{
+test('OFP import ignores plan_html landing performance and runway/QNH',()=>{
   const landing40=REAL_LANDING.replace(/FLAPS\s+30/g,'FLAPS        40');
   const html40=HTML_OFP.replace(REAL_LANDING,landing40);
   const r=ofpRead(baseOfp({
@@ -112,16 +112,12 @@ test('plan_html landing values override structured TLR landing values',()=>{
     text:{plan_html:html40}
   }));
   assert.equal(r.err,undefined);
-  assert.equal(r.land,true);
-  assert.equal(r.R.ldgflaps,'40');
-  assert.equal(r.R.vref,'139');
-  assert.equal(r.R.ab,'1');
-  assert.equal(r.R.ldgrwy,'27');
-  assert.equal(r.R.arrqnh,'30.06');
+  assert.equal(Object.hasOwn(r,'land'),false);
+  for(const k of ['ldgflaps','vref','ab','ldgrwy','arrqnh'])assert.equal(Object.hasOwn(r.R,k),false);
   assert.equal(Object.hasOwn(r.R,'mins'),false);
 });
 
-test('full JSON OFP fills landing data from plan_html when structured TLR is generic',()=>{
+test('full JSON OFP ignores plan_html landing data when structured TLR is generic',()=>{
   const r=ofpRead(baseOfp({
     tlr:{landing:{
       conditions:{surface_condition:'DRY',flap_setting:'LDG'},
@@ -130,13 +126,9 @@ test('full JSON OFP fills landing data from plan_html when structured TLR is gen
     text:{plan_html:HTML_OFP}
   }));
   assert.equal(r.err,undefined);
-  assert.equal(r.land,true);
+  assert.equal(Object.hasOwn(r,'land'),false);
   assert.equal(r.R.landalt,'-11');
-  assert.equal(r.R.ldgflaps,'30');
-  assert.equal(r.R.vref,'139');
-  assert.equal(r.R.ab,'1');
-  assert.equal(r.R.ldgrwy,'27');
-  assert.equal(r.R.arrqnh,'30.06');
+  for(const k of ['ldgflaps','vref','ab','ldgrwy','arrqnh'])assert.equal(Object.hasOwn(r.R,k),false);
   assert.equal(Object.hasOwn(r.R,'mins'),false);
 });
 
@@ -144,43 +136,43 @@ test('ofpLandHtml strips HTML tags, script/style blocks and entities',()=>{
   assert.deepEqual(ofpLandHtml(ENTITY_HTML),{ldgflaps:'30',vref:'139',ab:'1'});
 });
 
-test('JSON OFP uses structured numeric TLR and normalizes brake prefixes',()=>{
+test('JSON OFP ignores structured TLR landing performance',()=>{
   const r=ofpRead(baseOfp({
+    destination:{icao_code:'EHAM',elevation:'-11',plan_rwy:'27'},
     tlr:{landing:{
-      conditions:{surface_condition:'DRY'},
+      conditions:{planned_runway:'27',altimeter:'30.06',surface_condition:'DRY'},
       distance_dry:{flap_setting:'30',brake_setting:'AUTO 2',speeds_vref:'142'}
     }}
   }));
-  assert.equal(r.land,true);
-  assert.equal(r.R.ldgflaps,'30');
-  assert.equal(r.R.vref,'142');
-  assert.equal(r.R.ab,'2');
-  const r2=ofpRead(baseOfp({
-    tlr:{landing:{
-      conditions:{surface_condition:'DRY'},
-      distance_dry:{flap_setting:'30',brake_setting:'A/BRK 1',speeds_vref:'142'}
-    }}
-  }));
-  assert.equal(r2.R.ab,'1');
+  assert.equal(r.err,undefined);
+  assert.equal(Object.hasOwn(r,'land'),false);
+  assert.equal(r.R.ldgrwy,'27');
+  assert.equal(r.R.arrqnh,'30.06');
+  for(const k of ['ldgflaps','vref','ab'])assert.equal(Object.hasOwn(r.R,k),false);
 });
 
-test('wet surface selects wet vref and falls back to dry when missing',()=>{
+test('wet and dry TLR surface conditions do not load landing performance',()=>{
   const wet=ofpRead(baseOfp({
+    destination:{icao_code:'EHAM',elevation:'-11',plan_rwy:'27'},
     tlr:{landing:{
-      conditions:{surface_condition:'WET'},
-      distance_dry:{speeds_vref:'140'},
-      distance_wet:{speeds_vref:'150'}
+      conditions:{planned_runway:'27',altimeter:'29.92',surface_condition:'WET'},
+      distance_dry:{speeds_vref:'140',flap_setting:'30',brake_setting:'AUTO 1'},
+      distance_wet:{speeds_vref:'150',flap_setting:'40',brake_setting:'AUTO 2'}
     }}
   }));
-  assert.equal(wet.R.vref,'150');
-  const fallback=ofpRead(baseOfp({
+  assert.equal(wet.err,undefined);
+  assert.equal(Object.hasOwn(wet,'land'),false);
+  assert.equal(wet.R.ldgrwy,'27');
+  assert.equal(wet.R.arrqnh,'29.92');
+  for(const k of ['ldgflaps','vref','ab'])assert.equal(Object.hasOwn(wet.R,k),false);
+  const dry=ofpRead(baseOfp({
     tlr:{landing:{
-      conditions:{surface_condition:'WET'},
-      distance_dry:{speeds_vref:'140'},
-      distance_wet:{}
+      conditions:{surface_condition:'DRY'},
+      distance_dry:{speeds_vref:'140',flap_setting:'30',brake_setting:'AUTO 1'}
     }}
   }));
-  assert.equal(fallback.R.vref,'140');
+  assert.equal(Object.hasOwn(dry,'land'),false);
+  for(const k of ['ldgflaps','vref','ab','ldgrwy','arrqnh'])assert.equal(Object.hasOwn(dry.R,k),false);
 });
 
 test('full JSON OFP reads departure transition altitude and arrival transition level in feet',()=>{
@@ -193,25 +185,25 @@ test('full JSON OFP reads departure transition altitude and arrival transition l
   assert.equal(r.R.tl,'4000');
 });
 
-test('no TLR and no plan_html leaves landing fields absent and land false',()=>{
+test('no TLR and no plan_html leaves landing fields absent',()=>{
   const r=ofpRead(baseOfp({}));
   assert.equal(r.err,undefined);
-  assert.equal(r.land,false);
+  assert.equal(Object.hasOwn(r,'land'),false);
   for(const k of ['ldgflaps','vref','ab','ldgrwy','arrqnh'])assert.equal(Object.hasOwn(r.R,k),false);
 });
 
-test('generic LDG and MAX MAN without plan_html are not guessed',()=>{
+test('generic LDG and MAX MAN never fill landing performance',()=>{
   const r=ofpRead(baseOfp({
     tlr:{landing:{
       conditions:{surface_condition:'DRY',flap_setting:'LDG'},
       distance_dry:{flap_setting:'LDG',brake_setting:'MAX MAN'}
     }}
   }));
-  assert.equal(r.land,false);
+  assert.equal(Object.hasOwn(r,'land'),false);
   for(const k of ['ldgflaps','vref','ab','ldgrwy','arrqnh'])assert.equal(Object.hasOwn(r.R,k),false);
 });
 
-test('XML OFP returns structured landing values',()=>{
+test('XML OFP ignores structured landing performance',()=>{
   const xml=`<?xml version="1.0"?>
 <ofp>
   <fetch><status>Success</status></fetch>
@@ -224,14 +216,12 @@ test('XML OFP returns structured landing values',()=>{
 </ofp>`;
   const r=ofpRead(xml);
   assert.equal(r.err,undefined);
-  assert.equal(r.land,true);
+  assert.equal(Object.hasOwn(r,'land'),false);
   assert.equal(r.R.landalt,'-11');
-  assert.equal(r.R.ldgflaps,'30');
-  assert.equal(r.R.vref,'142');
-  assert.equal(r.R.ab,'2');
+  for(const k of ['ldgflaps','vref','ab','ldgrwy','arrqnh'])assert.equal(Object.hasOwn(r.R,k),false);
 });
 
-test('XML OFP reads plan_html CDATA when structured TLR is generic',()=>{
+test('XML OFP ignores plan_html landing performance when structured TLR is generic',()=>{
   const xml=`<ofp>
   <fetch><status>Success</status></fetch>
   <origin><icao_code>EGLL</icao_code></origin>
@@ -241,11 +231,9 @@ test('XML OFP reads plan_html CDATA when structured TLR is generic',()=>{
 </ofp>`;
   const r=ofpRead(xml);
   assert.equal(r.err,undefined);
-  assert.equal(r.land,true);
+  assert.equal(Object.hasOwn(r,'land'),false);
   assert.equal(r.R.landalt,'-11');
-  assert.equal(r.R.ldgflaps,'30');
-  assert.equal(r.R.vref,'139');
-  assert.equal(r.R.ab,'1');
+  for(const k of ['ldgflaps','vref','ab','ldgrwy','arrqnh'])assert.equal(Object.hasOwn(r.R,k),false);
 });
 
 test('ofpLandHtml ignores FULL/LDG, out-of-range values and takeoff FLAPS decoy',()=>{
@@ -586,8 +574,10 @@ test('JSON OFP fills landing runway and Arrival QNH from destination and TLR lan
     }}
   }));
   assert.equal(r.err,undefined);
+  assert.equal(Object.hasOwn(r,'land'),false);
   assert.equal(r.R.ldgrwy,'27');
   assert.equal(r.R.arrqnh,'30.06');
+  for(const k of ['ldgflaps','vref','ab'])assert.equal(Object.hasOwn(r.R,k),false);
 });
 
 test('JSON OFP falls back to the TLR landing planned runway and normalises bare runway numbers',()=>{
@@ -598,26 +588,40 @@ test('JSON OFP falls back to the TLR landing planned runway and normalises bare 
       distance_dry:{speeds_vref:'139',flap_setting:'30',brake_setting:'AUTO 1'}
     }}
   }));
+  assert.equal(r.err,undefined);
+  assert.equal(Object.hasOwn(r,'land'),false);
   assert.equal(r.R.ldgrwy,'06');
   assert.equal(r.R.arrqnh,'30.15');
+  for(const k of ['ldgflaps','vref','ab'])assert.equal(Object.hasOwn(r.R,k),false);
 });
 
 test('JSON OFP keeps landing runway without TLR and leaves Arrival QNH absent',()=>{
   const r=ofpRead(baseOfp({
     destination:{icao_code:'EHAM',elevation:'-11',plan_rwy:'27'}
   }));
+  assert.equal(Object.hasOwn(r,'land'),false);
   assert.equal(r.R.ldgrwy,'27');
   assert.equal(Object.hasOwn(r.R,'arrqnh'),false);
 });
 
-test('plan_html landing runway and QNH override structured TLR landing values',()=>{
+test('plan_html landing runway, QNH and performance are ignored in favor of structured values',()=>{
   const r=ofpRead(baseOfp({
     destination:{icao_code:'EHAM',elevation:'-11',plan_rwy:'18'},
     tlr:{landing:{conditions:{planned_runway:'18',altimeter:'30.00',surface_condition:'DRY'}}},
     text:{plan_html:HTML_OFP}
   }));
-  assert.equal(r.R.ldgrwy,'27');
-  assert.equal(r.R.arrqnh,'30.06');
+  assert.equal(r.err,undefined);
+  assert.equal(Object.hasOwn(r,'land'),false);
+  assert.equal(r.R.ldgrwy,'18');
+  assert.equal(r.R.arrqnh,'30.00');
+  for(const k of ['ldgflaps','vref','ab'])assert.equal(Object.hasOwn(r.R,k),false);
+});
+
+test('plan_html landing runway, QNH and performance do not fill when structured values are absent',()=>{
+  const r=ofpRead(baseOfp({text:{plan_html:HTML_OFP}}));
+  assert.equal(r.err,undefined);
+  assert.equal(Object.hasOwn(r,'land'),false);
+  for(const k of ['ldgflaps','vref','ab','ldgrwy','arrqnh'])assert.equal(Object.hasOwn(r.R,k),false);
 });
 
 test('XML OFP fills landing runway and Arrival QNH',()=>{
@@ -629,8 +633,41 @@ test('XML OFP fills landing runway and Arrival QNH',()=>{
 </ofp>`;
   const r=ofpRead(xml);
   assert.equal(r.err,undefined);
+  assert.equal(Object.hasOwn(r,'land'),false);
   assert.equal(r.R.ldgrwy,'27');
   assert.equal(r.R.arrqnh,'30.06');
+  for(const k of ['ldgflaps','vref','ab'])assert.equal(Object.hasOwn(r.R,k),false);
+});
+
+test('ofpApply clears performance fields while loading the rest of the OFP',()=>{
+  const m=/function ofpApply\(txt\)\{[\s\S]*?\n(?=function clipPaste)/.exec(src);
+  assert.ok(m);
+  const S={qu:'inHg',set:{toflaps:'5',v1:'140',vr:'142',v2:'150',ldgflaps:'30',vref:'139',ab:'1',rwy:'16L'},flight:{}};
+  let saved=false,toast='',undoOld=null;
+  const ofpApply=new Function('S','ofpRead','qnhInUser','alertMsg','save','render','undoToast','$','requestAnimationFrame',`${m[0]};return ofpApply;`)(S,ofpRead,qnhInUser,()=>{},()=>{saved=true},()=>{},(msg,old)=>{toast=msg;undoOld=old},()=>null,()=>{});
+  const r=ofpApply(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'16L'},
+    destination:{icao_code:'EHAM',elevation:'-11',plan_rwy:'27'},
+    general:{route:'DVR L9 KONAN'},
+    tlr:{landing:{conditions:{planned_runway:'27',altimeter:'30.06',surface_condition:'DRY',flap_setting:'30'},distance_dry:{speeds_vref:'139',flap_setting:'30',brake_setting:'AUTO 1'}},takeoff:{conditions:{planned_runway:'16L',altimeter:'29.70'},runway:[{identifier:'16L',magnetic_course:'163'}]}},
+    weights:{pax_count:'120',est_zfw:'12000',est_tow:'14000',cargo:'2000'},
+    fuel:{plan_ramp:'12500'},
+    text:{plan_html:HTML_OFP}
+  }));
+  assert.equal(r,true);
+  assert.equal(saved,true);
+  for(const k of ['toflaps','v1','vr','v2','ldgflaps','vref','ab'])assert.equal(Object.hasOwn(S.set,k),false);
+  assert.equal(S.set.rwy,'16L');
+  assert.equal(S.set.ldgrwy,'27');
+  assert.equal(S.set.arrqnh,'30.06');
+  assert.equal(S.set.qnh,'29.70');
+  assert.equal(S.set.pax,'120');
+  assert.equal(S.set.fuel,'12.5');
+  assert.equal(S.set.route,'DVR L9 KONAN');
+  assert.equal(S.flight.from,'EGLL');
+  assert.equal(S.flight.to,'EHAM');
+  assert.ok(undoOld && undoOld.set.ldgflaps==='30' && undoOld.set.toflaps==='5');
+  assert.match(toast,/Performance fields left empty/);
 });
 
 test('perfErr reports empty clipboard for both kinds',()=>{
