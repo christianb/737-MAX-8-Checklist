@@ -603,3 +603,45 @@ test('JSON OFP converts KG fuel and weights to LB',()=>{
   assert.equal(r.R.cargo,'6.6');
   assert.equal(Object.hasOwn(r.R,'fu'),false);
 });
+
+
+test('JSON OFP reads STAR and STAR transition from general',()=>{
+  const r=ofpRead(baseOfp({general:{star_ident:'KIDDZ5',star_trans:'ELLVR'}}));
+  assert.equal(r.err,undefined);
+  assert.equal(r.R.star,'KIDDZ5');
+  assert.equal(r.R.startrans,'ELLVR');
+});
+
+test('XML OFP reads STAR and STAR transition from general',()=>{
+  const xml=`<ofp>
+  <fetch><status>Success</status></fetch>
+  <origin><icao_code>EGLL</icao_code></origin>
+  <destination><icao_code>EHAM</icao_code></destination>
+  <general><star_ident>KIDDZ5</star_ident><star_trans>ELLVR</star_trans></general>
+</ofp>`;
+  const r=ofpRead(xml);
+  assert.equal(r.err,undefined);
+  assert.equal(r.R.star,'KIDDZ5');
+  assert.equal(r.R.startrans,'ELLVR');
+});
+
+test('JSON OFP falls back to the DSC navlog fix for STAR and does not derive STAR transition',()=>{
+  const r=ofpRead(baseOfp({
+    navlog:{fix:[
+      {ident:'SUMMA',via_airway:'SUMMA2',is_sid_star:'1',stage:'CLB'},
+      {ident:'KIDDZ',via_airway:'KIDDZ5',is_sid_star:'1',stage:'DSC'}
+    ]}
+  }));
+  assert.equal(r.err,undefined);
+  assert.equal(r.R.star,'KIDDZ5');
+  assert.equal(Object.hasOwn(r.R,'startrans'),false);
+});
+
+test('JSON OFP ignores absent or invalid STAR values',()=>{
+  const absent=ofpRead(baseOfp({}));
+  assert.equal(Object.hasOwn(absent.R,'star'),false);
+  assert.equal(Object.hasOwn(absent.R,'startrans'),false);
+  const dct=ofpRead(baseOfp({general:{star_ident:'DCT',star_trans:'dct'}}));
+  assert.equal(Object.hasOwn(dct.R,'star'),false);
+  assert.equal(Object.hasOwn(dct.R,'startrans'),false);
+});

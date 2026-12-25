@@ -13,8 +13,9 @@ training provider's procedures.
 WHAT'S NEW IN 3.0
 - SimBrief import: Enter your SimBrief username in the Flight strip or
   Flight setup and press Import latest flight to fill the route,
-  runway, departure, fuel, ZFW, reserves, cost index, cruise wind, ISA
-  deviation, transition levels and landing altitude. When SimBrief
+  runway, departure SID and transition, STAR and STAR transition, fuel,
+  ZFW, reserves, cost index, cruise wind, ISA deviation, transition
+  levels and landing altitude. When SimBrief
   runway analysis is included, the runway heading and QNH fill from
   the takeoff runway, and landing flaps, VREF and autobrake also fill
   the Arrival data, using the OFP landing performance text when the
