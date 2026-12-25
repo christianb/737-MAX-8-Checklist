@@ -78,7 +78,7 @@ class DOMParserStub {
 const src=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const start=src.indexOf('function ofpLandHtml'),end=src.indexOf('function ofpFile',start);
 if(start<0||end<0)throw new Error('Could not extract ofp helpers from index.html');
-const {ofpLandHtml,ofpTakeoffHtml,ofpRead,ofpQnhInHg,qnhInUser}=new Function('DOMParser',src.slice(start,end)+'\nreturn {ofpLandHtml,ofpTakeoffHtml,ofpRead,ofpQnhInHg,qnhInUser};')(DOMParserStub);
+const {ofpLandHtml,ofpTakeoffHtml,ofpRead,ofpQnhInHg,qnhInUser,perfErr}=new Function('DOMParser',src.slice(start,end)+'\nreturn {ofpLandHtml,ofpTakeoffHtml,ofpRead,ofpQnhInHg,qnhInUser,perfErr};')(DOMParserStub);
 
 const baseOfp=over=>JSON.stringify({
   fetch:{status:'Success'},
@@ -544,4 +544,45 @@ test('XML OFP leaves hdg and qnh absent without TLR takeoff',()=>{
   assert.equal(r.err,undefined);
   assert.equal(Object.hasOwn(r.R,'hdg'),false);
   assert.equal(Object.hasOwn(r.R,'qnh'),false);
+});
+
+
+test('perfErr reports empty clipboard for both kinds',()=>{
+  assert.equal(perfErr('takeoff',''),'The clipboard is empty. Copy a SimBrief TAKEOFF PERFORMANCE block first.');
+  assert.equal(perfErr('takeoff','   \n  '),'The clipboard is empty. Copy a SimBrief TAKEOFF PERFORMANCE block first.');
+  assert.equal(perfErr('landing',''),'The clipboard is empty. Copy a SimBrief LANDING PERFORMANCE block first.');
+  assert.equal(perfErr('landing','   '),'The clipboard is empty. Copy a SimBrief LANDING PERFORMANCE block first.');
+});
+
+test('perfErr detects wrong performance block in both directions',()=>{
+  assert.equal(perfErr('takeoff',REAL_LANDING),'That is landing performance data. Use Read landing from SimBrief in Arrival data.');
+  assert.equal(perfErr('landing',`TAKEOFF PERFORMANCE
+RUNWAY AND WEATHER:
+QNH 1021
+OUTPUTS: FLAPS 5 V1 145 VR 148 V2 152
+MESSAGES: NONE`),'That is takeoff performance data. Use Read takeoff from SimBrief in Takeoff data.');
+});
+
+test('perfErr reports unrecognized text for both kinds',()=>{
+  assert.equal(perfErr('takeoff','hello world'),'That clipboard text has no takeoff flaps, V-speeds, QNH or runway heading.');
+  assert.equal(perfErr('landing','hello world'),'That clipboard text has no landing flaps, VREF or autobrake values.');
+  assert.equal(perfErr('takeoff','LANDING PERFORMANCE\nTAKEOFF PERFORMANCE\nNOTHING'),'That clipboard text has no takeoff flaps, V-speeds, QNH or runway heading.');
+  assert.equal(perfErr('landing','LANDING PERFORMANCE\nTAKEOFF PERFORMANCE\nNOTHING'),'That clipboard text has no landing flaps, VREF or autobrake values.');
+});
+
+test('perfErr returns empty message for valid blocks and computes both-block text normally',()=>{
+  assert.equal(perfErr('landing',REAL_LANDING),'');
+  assert.equal(perfErr('takeoff',`TAKEOFF PERFORMANCE
+QNH 1021
+OUTPUTS: FLAPS 5 V1 145 VR 148 V2 152
+MESSAGES: NONE`),'');
+  assert.equal(perfErr('takeoff',`TAKEOFF PERFORMANCE
+QNH 1021
+OUTPUTS: FLAPS 5 V1 145 VR 148 V2 152
+LANDING PERFORMANCE
+VAPP 144 VREF ADD 5 FLAPS 30 BRAKES A/BRK 1`),'');
+  assert.equal(perfErr('landing',`TAKEOFF PERFORMANCE
+QNH 1021
+LANDING PERFORMANCE
+VAPP 144 VREF ADD 5 FLAPS 30 BRAKES A/BRK 1`),'');
 });
