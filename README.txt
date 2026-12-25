@@ -15,15 +15,17 @@ WHAT'S NEW IN 3.0
   Flight setup and press Import latest flight to fill the route,
   runway, departure SID and transition, STAR and STAR transition, fuel,
   ZFW, reserves, cost index, cruise wind, ISA deviation, transition
-  levels and landing altitude. When SimBrief
+  levels, landing altitude and landing runway. When SimBrief
   runway analysis is included, the runway heading and QNH fill from
-  the takeoff runway, and landing flaps, VREF and autobrake also fill
-  the Arrival data, using the OFP landing performance text when the
-  structured fields are generic; minimums stay from your chart.
+  the takeoff runway, and landing runway, Arrival QNH, landing flaps,
+  VREF and autobrake also fill the Arrival data, using the OFP landing
+  performance text when the structured fields are generic; minimums
+  stay from your chart.
   Values changed in SimBrief's separate Performance & Tools landing
   calculator are not in the flight plan SimBrief shares; copy its
   LANDING PERFORMANCE block, then in Arrival data press Read landing
-  from SimBrief to fill landing flaps, VREF and autobrake. The same
+  from SimBrief to fill landing runway, Arrival QNH, landing flaps,
+  VREF and autobrake. The same
   applies to the takeoff calculator: copy its TAKEOFF PERFORMANCE block,
   then in Takeoff Performance press Read takeoff from SimBrief to fill takeoff
   flaps, V1, VR, V2, QNH and runway heading. Allow clipboard permission
