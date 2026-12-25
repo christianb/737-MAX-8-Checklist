@@ -586,3 +586,20 @@ QNH 1021
 LANDING PERFORMANCE
 VAPP 144 VREF ADD 5 FLAPS 30 BRAKES A/BRK 1`),'');
 });
+
+
+test('JSON OFP converts KG fuel and weights to LB',()=>{
+  const r=ofpRead(baseOfp({
+    params:{units:'kgs'},
+    fuel:{plan_ramp:'5000',reserve:'2000',alternate_burn:'500',min_takeoff:'4000'},
+    weights:{est_zfw:'60000',est_tow:'80000',cargo:'3000'}
+  }));
+  assert.equal(r.err,undefined);
+  assert.equal(r.R.fuel,'11023');
+  assert.equal(r.R.zfw,'132.3');
+  assert.equal(r.R.resv,'5.6');
+  assert.equal(r.R.mintof,'8818');
+  assert.equal(r.R.tow,'176.4');
+  assert.equal(r.R.cargo,'6.6');
+  assert.equal(Object.hasOwn(r.R,'fu'),false);
+});

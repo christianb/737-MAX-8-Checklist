@@ -27,7 +27,8 @@ WHAT'S NEW IN 3.0
   then in Takeoff Performance press Read takeoff from SimBrief to fill takeoff
   flaps, V1, VR, V2, QNH and runway heading. Allow clipboard permission
   if your browser asks or blocks the read. The CDU step shows them by
-  CDU page. No password is needed. Offline, drop a saved SimBrief OFP
+  CDU page. No password is needed. All weights and fuel use LB; SimBrief
+  plans in KG are converted to LB on import. Offline, drop a saved SimBrief OFP
   file on the Flight setup card instead.
 - CDU walkthrough: On the CDU step, Walk me through the CDU shows
   each CDU page from IDENT to PRE-FLT COMPLETE, the keys to press and
