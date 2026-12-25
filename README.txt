@@ -20,9 +20,10 @@ WHAT'S NEW IN 3.0
   values come from the actual SimBrief Performance & Tools calculations,
   not the flight plan. OAT comes from the takeoff weather. Copy a
   TAKEOFF PERFORMANCE block and press Read
-  takeoff from SimBrief in Takeoff Performance to fill takeoff flaps, V1,
-  VR, V2, QNH, runway heading, runway slope, runway wind, SEL temperature
-  and OAT. Copy a LANDING PERFORMANCE block and press Read landing from
+  takeoff from SimBrief in Takeoff Performance to fill takeoff flaps,
+  takeoff thrust (THRUST TO, TO-1 or TO-2), V1, VR, V2, QNH, runway
+  heading, runway slope, runway wind, SEL temperature and OAT. Copy a
+  LANDING PERFORMANCE block and press Read landing from
   SimBrief in Arrival data to fill landing runway, Arrival QNH, landing
   flaps, VREF and autobrake. Minimums stay from your chart. Allow
   clipboard permission if your browser asks or blocks the read. The CDU
