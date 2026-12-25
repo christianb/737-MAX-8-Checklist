@@ -78,7 +78,7 @@ class DOMParserStub {
 const src=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const start=src.indexOf('function ofpLandHtml'),end=src.indexOf('function ofpFile',start);
 if(start<0||end<0)throw new Error('Could not extract ofp helpers from index.html');
-const {ofpLandHtml,ofpTakeoffHtml,ofpRead}=new Function('DOMParser',src.slice(start,end)+'\nreturn {ofpLandHtml,ofpTakeoffHtml,ofpRead};')(DOMParserStub);
+const {ofpLandHtml,ofpTakeoffHtml,ofpRead,ofpQnhInHg,qnhInUser}=new Function('DOMParser',src.slice(start,end)+'\nreturn {ofpLandHtml,ofpTakeoffHtml,ofpRead,ofpQnhInHg,qnhInUser};')(DOMParserStub);
 
 const baseOfp=over=>JSON.stringify({
   fetch:{status:'Success'},
@@ -290,7 +290,108 @@ RWY LIM 590.8      BLEEDS ON
 LIM CODE FIELD     A/ICE OFF
 
 MESSAGES: NONE`;
-  assert.deepEqual(ofpTakeoffHtml(block),{toflaps:'1',v1:'160',vr:'168',v2:'175'});
+  assert.deepEqual(ofpTakeoffHtml(block),{toflaps:'1',v1:'160',vr:'168',v2:'175',qnh:'30.15'});
+});
+
+test('ofpTakeoffHtml reads QNH in inHg',()=>{
+  const block=`TAKEOFF PERFORMANCE
+QNH 29.92
+OUTPUTS: FLAPS 5 V1 145 VR 148 V2 152
+MESSAGES: NONE`;
+  assert.deepEqual(ofpTakeoffHtml(block),{toflaps:'5',v1:'145',vr:'148',v2:'152',qnh:'29.92'});
+});
+
+test('ofpTakeoffHtml ignores invalid or out-of-range QNH',()=>{
+  for(const q of ['QNH 900','QNH 1100','QNH 27.50','QNH 31.50','QNH abc']){
+    const out=ofpTakeoffHtml(`TAKEOFF PERFORMANCE
+${q}
+FLAPS 5 V1 145 VR 148 V2 152
+MESSAGES: NONE`);
+    assert.equal(Object.hasOwn(out,'qnh'),false);
+  }
+});
+
+test('ofpTakeoffHtml leaves qnh absent when the block has no QNH',()=>{
+  const out=ofpTakeoffHtml(`TAKEOFF PERFORMANCE
+FLAPS 5 V1 145 VR 148 V2 152
+MESSAGES: NONE`);
+  assert.equal(Object.hasOwn(out,'qnh'),false);
+});
+
+test('ofpTakeoffHtml reads the real SimBrief takeoff block including HDG, QNH, FLAPS and V-speeds',()=>{
+  const block=`TAKEOFF PERFORMANCE
+B-2131 B737 MAX 8 166 SEATS LEAP-1B28
+
+RUNWAY AND WEATHER:
+   APT    EGLL/LHR     WIND     250/12
+   RWY      27R/+0     HW/XW     11/ 4
+   TORA      12736     OAT          13
+   HDG         269     QNH       30.30
+   ELEV         83     RWY COND    DRY
+
+INPUTS:
+   WEIGHT      140.0     FLAPS         5
+
+OUTPUTS:
+   FLAPS         5     V1          140
+   VR          142     V2          150
+
+MESSAGES:
+NONE`;
+  assert.deepEqual(ofpTakeoffHtml(block),{toflaps:'5',v1:'140',vr:'142',v2:'150',qnh:'30.30',hdg:'269'});
+});
+
+test('ofpTakeoffHtml normalises runway heading to three digits',()=>{
+  const block=h=>`TAKEOFF PERFORMANCE
+RUNWAY AND WEATHER:
+${h}
+QNH 30.30
+FLAPS 5 V1 140 VR 142 V2 150
+MESSAGES: NONE`;
+  assert.equal(ofpTakeoffHtml(block('HDG 24')).hdg,'024');
+  assert.equal(ofpTakeoffHtml(block('HDG 0')).hdg,'360');
+  assert.equal(ofpTakeoffHtml(block('HDG 360')).hdg,'360');
+  assert.equal(ofpTakeoffHtml(block('HDG 269')).hdg,'269');
+});
+
+test('ofpTakeoffHtml omits invalid, out-of-range and absent runway heading',()=>{
+  const block=h=>`TAKEOFF PERFORMANCE
+RUNWAY AND WEATHER:
+${h}
+QNH 30.30
+FLAPS 5 V1 140 VR 142 V2 150
+MESSAGES: NONE`;
+  for(const h of ['HDG 361','HDG 400','HDG 999','HDG 1000','HDG abc','HDG -5','']){
+    const out=ofpTakeoffHtml(block(h));
+    assert.equal(Object.hasOwn(out,'hdg'),false);
+    assert.equal(out.qnh,'30.30');
+    assert.equal(out.toflaps,'5');
+  }
+});
+
+test('qnhInUser converts canonical inHg to hPa and inHg',()=>{
+  assert.equal(qnhInUser('30.15','hPa'),'1021');
+  assert.equal(qnhInUser('29.92','hPa'),'1013');
+  assert.equal(qnhInUser('29.92','inHg'),'29.92');
+  assert.equal(qnhInUser('30.15','inHg'),'30.15');
+  assert.equal(qnhInUser('','hPa'),'');
+  assert.equal(qnhInUser('abc','inHg'),'');
+  assert.equal(qnhInUser('27.00','hPa'),'');
+  assert.equal(qnhInUser('31.50','inHg'),'');
+  assert.equal(qnhInUser('27.00','inHg'),'');
+});
+
+test('ofpQnhInHg normalises hPa and inHg and rejects invalid values',()=>{
+  assert.equal(ofpQnhInHg('1021'),'30.15');
+  assert.equal(ofpQnhInHg('29.92'),'29.92');
+  assert.equal(ofpQnhInHg('948'),(948/33.8639).toFixed(2));
+  assert.equal(ofpQnhInHg('1050'),(1050/33.8639).toFixed(2));
+  assert.equal(ofpQnhInHg('31.01'),'31.01');
+  assert.equal(ofpQnhInHg('900'),'');
+  assert.equal(ofpQnhInHg('1100'),'');
+  assert.equal(ofpQnhInHg('27.99'),'');
+  assert.equal(ofpQnhInHg('31.02'),'');
+  assert.equal(ofpQnhInHg(''),'');
 });
 
 test('ofpTakeoffHtml strips HTML and entities',()=>{
@@ -310,4 +411,137 @@ TAKEOFF PERFORMANCE
 OUTPUTS: FLAPS 5 V1 145 VR 148 V2 152
 MESSAGES: NONE`),{});
   assert.deepEqual(ofpTakeoffHtml(''),{});
+});
+
+test('JSON OFP fills runway heading and QNH from TLR takeoff',()=>{
+  const r=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'16L'},
+    tlr:{takeoff:{
+      conditions:{planned_runway:'16L',altimeter:'29.70'},
+      runway:[{identifier:'16L',magnetic_course:'163'},{identifier:'34R',magnetic_course:'343'}]
+    }}
+  }));
+  assert.equal(r.err,undefined);
+  assert.equal(r.R.rwy,'16L');
+  assert.equal(r.R.hdg,'163');
+  assert.equal(r.R.qnh,'29.70');
+});
+
+test('JSON OFP matches bare runway number to a unique runway with a side',()=>{
+  const r=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'6'},
+    tlr:{takeoff:{
+      conditions:{planned_runway:'06',altimeter:'1021'},
+      runway:[{identifier:'06L',magnetic_course:'63'},{identifier:'24R',magnetic_course:'243'}]
+    }}
+  }));
+  assert.equal(r.R.hdg,'063');
+  assert.equal(r.R.qnh,'30.15');
+});
+
+test('JSON OFP matches bare planned runway when the plan has none and prefers exact side',()=>{
+  const r=ofpRead(baseOfp({
+    tlr:{takeoff:{
+      conditions:{planned_runway:'RWY 06',altimeter:'29.92'},
+      runway:[{identifier:'06L',magnetic_course:'63'}]
+    }}
+  }));
+  assert.equal(r.R.hdg,'063');
+  const exact=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'06R'},
+    tlr:{takeoff:{
+      conditions:{planned_runway:'06',altimeter:'29.92'},
+      runway:[{identifier:'06L',magnetic_course:'63'},{identifier:'06R',magnetic_course:'64'}]
+    }}
+  }));
+  assert.equal(exact.R.hdg,'064');
+});
+
+test('JSON OFP without TLR leaves hdg and qnh absent',()=>{
+  const r=ofpRead(baseOfp({origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'16L'}}));
+  assert.equal(Object.hasOwn(r.R,'hdg'),false);
+  assert.equal(Object.hasOwn(r.R,'qnh'),false);
+});
+
+test('JSON OFP with no matching TLR runway leaves hdg absent but keeps qnh',()=>{
+  const r=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'16L'},
+    tlr:{takeoff:{
+      conditions:{planned_runway:'16L',altimeter:'29.70'},
+      runway:[{identifier:'34R',magnetic_course:'343'}]
+    }}
+  }));
+  assert.equal(Object.hasOwn(r.R,'hdg'),false);
+  assert.equal(r.R.qnh,'29.70');
+});
+
+test('JSON OFP ignores invalid magnetic course and altimeter',()=>{
+  const badMag=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'16L'},
+    tlr:{takeoff:{
+      conditions:{planned_runway:'16L',altimeter:'29.70'},
+      runway:[{identifier:'16L',magnetic_course:'abc'}]
+    }}
+  }));
+  assert.equal(Object.hasOwn(badMag.R,'hdg'),false);
+  assert.equal(badMag.R.qnh,'29.70');
+  const badAlt=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'16L'},
+    tlr:{takeoff:{
+      conditions:{planned_runway:'16L',altimeter:'1200'},
+      runway:[{identifier:'16L',magnetic_course:'0'}]
+    }}
+  }));
+  assert.equal(badAlt.R.hdg,'360');
+  assert.equal(Object.hasOwn(badAlt.R,'qnh'),false);
+  const badBoth=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'16L'},
+    tlr:{takeoff:{
+      conditions:{planned_runway:'16L',altimeter:'abc'},
+      runway:[{identifier:'16L',magnetic_course:'400'}]
+    }}
+  }));
+  assert.equal(Object.hasOwn(badBoth.R,'hdg'),false);
+  assert.equal(Object.hasOwn(badBoth.R,'qnh'),false);
+});
+
+test('JSON OFP accepts a single runway object defensively',()=>{
+  const r=ofpRead(baseOfp({
+    origin:{icao_code:'EGLL',elevation:'80',plan_rwy:'24'},
+    tlr:{takeoff:{
+      conditions:{planned_runway:'24',altimeter:'29.80'},
+      runway:{identifier:'24',magnetic_course:'245'}
+    }}
+  }));
+  assert.equal(r.R.hdg,'245');
+  assert.equal(r.R.qnh,'29.80');
+});
+
+test('XML OFP fills runway heading and QNH from repeated TLR takeoff runways',()=>{
+  const xml=`<ofp>
+  <fetch><status>Success</status></fetch>
+  <origin><icao_code>EGLL</icao_code><elevation>80</elevation><plan_rwy>16L</plan_rwy></origin>
+  <destination><icao_code>EHAM</icao_code><elevation>-11</elevation></destination>
+  <tlr><takeoff>
+    <conditions><planned_runway>16L</planned_runway><altimeter>29.70</altimeter></conditions>
+    <runway><identifier>34R</identifier><magnetic_course>343</magnetic_course></runway>
+    <runway><identifier>16L</identifier><magnetic_course>163</magnetic_course></runway>
+  </takeoff></tlr>
+</ofp>`;
+  const r=ofpRead(xml);
+  assert.equal(r.err,undefined);
+  assert.equal(r.R.hdg,'163');
+  assert.equal(r.R.qnh,'29.70');
+});
+
+test('XML OFP leaves hdg and qnh absent without TLR takeoff',()=>{
+  const xml=`<ofp>
+  <fetch><status>Success</status></fetch>
+  <origin><icao_code>EGLL</icao_code></origin>
+  <destination><icao_code>EHAM</icao_code></destination>
+</ofp>`;
+  const r=ofpRead(xml);
+  assert.equal(r.err,undefined);
+  assert.equal(Object.hasOwn(r.R,'hdg'),false);
+  assert.equal(Object.hasOwn(r.R,'qnh'),false);
 });

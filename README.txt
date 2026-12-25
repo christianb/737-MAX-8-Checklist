@@ -15,15 +15,16 @@ WHAT'S NEW IN 3.0
   Flight setup and press Import latest flight to fill the route,
   runway, departure, fuel, ZFW, reserves, cost index, cruise wind, ISA
   deviation, transition levels and landing altitude. When SimBrief
-  runway analysis is included, landing flaps, VREF and autobrake also
-  fill the Arrival data, using the OFP landing performance text when
-  the structured fields are generic; minimums stay from your chart.
+  runway analysis is included, the runway heading and QNH fill from
+  the takeoff runway, and landing flaps, VREF and autobrake also fill
+  the Arrival data, using the OFP landing performance text when the
+  structured fields are generic; minimums stay from your chart.
   Values changed in SimBrief's separate Performance & Tools landing
   calculator are not in the flight plan SimBrief shares; paste its
   LANDING PERFORMANCE block in Arrival data to fill landing flaps,
   VREF and autobrake. The same applies to the takeoff calculator: paste
   its TAKEOFF PERFORMANCE block in Takeoff data to fill takeoff flaps,
-  V1, VR and V2. The CDU step shows them by CDU page. No password
+  V1, VR, V2, QNH and runway heading. The CDU step shows them by CDU page. No password
   is needed. Offline, drop a saved SimBrief OFP file on the Flight
   setup card instead.
 - CDU walkthrough: On the CDU step, Walk me through the CDU shows
