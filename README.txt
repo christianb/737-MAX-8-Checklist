@@ -32,11 +32,10 @@ WHAT'S NEW IN 3.0
 - Step timers: Engine warm-up, engine cool-down, the APU shutdown wait
   and IRS alignment count down on the step, with a chime when the time
   is up. Turn the chime off in Settings.
-- Flight strip: Your route and departure clearance sit at the top of
-  every checklist page. Tap it to fill in the runway, departure,
-  transition, squawk and frequencies, or to jot down
-  notes. Steps that use a value show it, for example the squawk on the
-  transponder step.
+- Flight strip: Your route, runway and departure sit at the top of
+  every checklist page. Tap it to fill in the runway, departure and
+  transition, or to jot down notes. Steps that use a value show it, for
+  example the runway on the takeoff step.
 - iFly panel states: Loaded a panel state from the iFly EFB? Pick it in
   Flight setup to tick the steps it has already set and start where the
   airplane is.
