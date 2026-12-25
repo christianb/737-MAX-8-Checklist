@@ -15,15 +15,16 @@ WHAT'S NEW IN 3.0
   Flight setup and press Import latest flight to fill the route,
   runways, departure SID and transition, STAR and STAR transition, fuel,
   ZFW, reserves, cost index, cruise wind, ISA deviation, transition
-  levels, landing altitude, Arrival QNH and CDU data. Takeoff and landing
-  performance fields stay empty after import; their values come from the
-  actual SimBrief Performance & Tools calculations, not the flight plan.
-  Copy a TAKEOFF PERFORMANCE block and press Read takeoff from SimBrief
-  in Takeoff Performance to fill takeoff flaps, V1, VR, V2, QNH,
-  runway heading, runway slope and runway wind. Copy a LANDING
-  PERFORMANCE block and press Read landing from SimBrief in Arrival data
-  to fill landing runway, Arrival QNH, landing flaps, VREF and autobrake.
-  Minimums stay from your chart. Allow
+  levels, landing altitude, Arrival QNH, takeoff OAT and CDU data.
+  Takeoff and landing performance outputs stay empty after import; their
+  values come from the actual SimBrief Performance & Tools calculations,
+  not the flight plan. OAT comes from the takeoff weather. Copy a
+  TAKEOFF PERFORMANCE block and press Read
+  takeoff from SimBrief in Takeoff Performance to fill takeoff flaps, V1,
+  VR, V2, QNH, runway heading, runway slope, runway wind, SEL temperature
+  and OAT. Copy a LANDING PERFORMANCE block and press Read landing from
+  SimBrief in Arrival data to fill landing runway, Arrival QNH, landing
+  flaps, VREF and autobrake. Minimums stay from your chart. Allow
   clipboard permission if your browser asks or blocks the read. The CDU
   step shows imported values by CDU page. No password is needed. Weights
   and fuel in Loading are in 1000 LB; SimBrief plans in KG are converted
