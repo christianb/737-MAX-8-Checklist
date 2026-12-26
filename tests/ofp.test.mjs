@@ -1310,6 +1310,34 @@ test('valHTML shows landing flaps and VREF as the Descent CDU step main value',(
   assert.equal(mkStub({},()=>'FLAPS 5')({id:'before-taxi-0-2',v:'SET FLAPS'}),'SET FLAPS<small class="vh">FLAPS 5</small>');
 });
 
+test('hintOf shows autobrake for the Descent autobrake step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
+  if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
+  assert.equal(mk({set:{ab:'2'}})({id:'descent-0-5'}),'AUTOBRAKE 2');
+  assert.equal(mk({set:{ab:'MAX'}})({id:'descent-0-5'}),'AUTOBRAKE MAX');
+  assert.equal(mk({set:{ab:'OFF'}})({id:'descent-0-5'}),'AUTOBRAKE OFF');
+  assert.equal(mk({set:{ab:''}})({id:'descent-0-5'}),'');
+  assert.equal(mk({set:{}})({id:'descent-0-5'}),'');
+  assert.equal(mk({})({id:'descent-0-5'}),'');
+  assert.equal(mk({set:{ab:'2'},vals:{'descent-1-2-v0':'3'}})({id:'descent-0-5'}),'AUTOBRAKE 3');
+  assert.equal(mk({set:{ab:'2'},vals:{'descent-1-2-v0':''}})({id:'descent-0-5'}),'AUTOBRAKE 2');
+  assert.equal(mk({set:{ab:'2'}})({id:'descent-0-2'}),'');
+  assert.equal(mk({set:{ldgflaps:'30',vref:'139'}})({id:'descent-0-5'}),'');
+});
+
+test('valHTML shows autobrake as the Descent autobrake step main value',()=>{
+  const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
+  const it={id:'descent-0-5',v:'1, 2, 3 OR MAX AS NEEDED'};
+  assert.equal(mkVal({set:{ab:'2'},vals:{}})(it),'AUTOBRAKE 2<small class="vh">1, 2, 3 OR MAX AS NEEDED</small>');
+  const empty=mkVal({set:{ab:''},vals:{}})(it);
+  assert.equal(empty,'1, 2, 3 OR MAX AS NEEDED');
+  assert.equal(empty.includes('<small class="vh">'),false);
+});
+
 test('syncStepVals refreshes visible step values and hints without touching focused rows or using render',()=>{
   const vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
   if(vs<0||ve<0)throw new Error('Could not extract valHTML and syncStepVals from index.html');
