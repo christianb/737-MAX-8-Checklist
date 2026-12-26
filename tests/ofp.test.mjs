@@ -1598,3 +1598,39 @@ test('CDU N1 LIMIT highlights takeoff thrust and leaves climb derates at their d
     assert.deepEqual(step.s.hl,hl,thrust);
   }
 });
+
+test('CDU walkthrough adds arrival and approach step and checks complete route on LEGS',()=>{
+  const cs=src.indexOf('function cdwSteps'),ce=src.indexOf('function cdwScreen',cs);
+  if(cs<0||ce<0)throw new Error('Could not extract cdwSteps from index.html');
+  const run=cdwLegs=>new Function('S','cdwLegs','cdwAirac','cdwPos','cdwDay','ofpSlope','ofpWind','ofpSel','ofpOat','ofpThrust',`${src.slice(cs,ce)}\nreturn cdwSteps();`)(
+    {set:{to:'KSFO',star:'KIDDZ5',startrans:'ELLVR',ldgrwy:'28R'},flight:{},appr:'ils'},
+    cdwLegs,()=>null,()=>'',()=>'',
+    ofpSlope,ofpWind,ofpSel,ofpOat,ofpThrust
+  );
+  const steps=run(()=>[]);
+  const depI=steps.findIndex(x=>x.pg==='DEP/ARR'&&x.s.t==='---- DEPARTURES');
+  const arrI=steps.findIndex(x=>x.pg==='DEP/ARR'&&x.s.t==='KSFO ARRIVALS');
+  const legsI=steps.findIndex(x=>x.pg==='LEGS');
+  const perfI=steps.findIndex(x=>x.pg==='PERF INIT');
+  assert.ok(depI>=0&&arrI>depI&&legsI>arrI&&perfI>legsI,'step order');
+  const arr=steps[arrI];
+  assert.equal(arr.key,'DEP ARR');
+  assert.deepEqual(arr.s.hl,['1L','2L','1R','2R']);
+  assert.equal(arr.s.t,'KSFO ARRIVALS');
+  const us=[];
+  const walk=x=>{if(x==null)return;if(Array.isArray(x))x.forEach(walk);else if(typeof x==='object'&&x.u!=null)us.push(String(x.u))};
+  walk(arr.s.r);
+  for(const val of ['KIDDZ5','ELLVR','28R','ILS'])assert.ok(us.includes(val),val);
+  const legs=steps[legsI];
+  assert.match(legs.a,/STAR/);
+  assert.match(legs.a,/approach/);
+  assert.match(legs.c,/STAR/);
+  assert.match(legs.c,/approach/);
+  const legUs=[];
+  const walkLegs=x=>{if(x==null)return;if(Array.isArray(x))x.forEach(walkLegs);else if(typeof x==='object'&&x.u!=null)legUs.push(String(x.u))};
+  walkLegs(legs.s.r);
+  assert.ok(legUs.includes('KIDDZ5'),'STAR row');
+  assert.ok(legUs.includes('ILS'),'approach row');
+  const longLegs=run(()=>Array.from({length:8},(_,i)=>['AIRWAY','WP'+i])).find(x=>x.pg==='LEGS');
+  assert.match(longLegs.s.p,/^1\/2$/,'long route page count');
+});

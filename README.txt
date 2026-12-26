@@ -41,7 +41,8 @@ WHAT'S NEW IN 3.0
   to LB on import. Offline, drop a saved SimBrief OFP file on the Flight
   setup card instead.
 - CDU walkthrough: On the CDU step, Walk me through the CDU shows
-  each CDU page from IDENT to PRE-FLT COMPLETE, the keys to press and
+  each CDU page from IDENT through the departure, arrival and approach
+  setup and TAKEOFF REF to PRE-FLT COMPLETE, the keys to press and
   your values.
 - Step timers: Engine warm-up, engine cool-down, the APU shutdown wait
   and IRS alignment count down on the step, with a chime when the time
