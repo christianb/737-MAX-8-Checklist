@@ -32,8 +32,9 @@ WHAT'S NEW IN 3.0
   the landing flaps, VREF and selected autobrake in blue below the
   step text, from landing data or the LANDING DATA step. The Pre-start
   MCP SPEED step shows the V2 value plus its rounded 10%, then the rounded
-  final speed (for example 140 + 14 = 154). Minimums stay from your
-  chart. Allow
+   final speed (for example 140 + 14 = 154). The Pre-start HEADING step
+   shows the runway heading (for example HDG 163°). Minimums stay from your
+   chart. Allow
   clipboard permission if your browser asks or blocks the read. The CDU
   step shows imported values by CDU page. No password is needed. Weights
   and fuel in Loading are in 1000 LB; SimBrief plans in KG are converted

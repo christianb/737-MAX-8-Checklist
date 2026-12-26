@@ -1303,6 +1303,34 @@ test('valHTML shows MCP speed as a blue hint below the Pre-start MCP SPEED text'
   }
 });
 
+test('hintOf shows runway heading for the Pre-start HEADING step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
+  if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
+  const it={id:'before-start-0-hdg'};
+  assert.equal(mk({set:{hdg:'163'}})(it),'HDG 163°');
+  assert.equal(mk({set:{hdg:'5'}})(it),'HDG 005°');
+  assert.equal(mk({set:{hdg:360}})(it),'HDG 360°');
+  assert.equal(mk({set:{hdg:'1'}})(it),'HDG 001°');
+  for(const S of [{set:{hdg:''}},{set:{hdg:'0'}},{set:{hdg:'361'}},{set:{hdg:'abc'}},{set:{}},{}]){
+    assert.equal(mk(S)(it),'');
+  }
+  assert.equal(mk({set:{hdg:'163'}})({id:'before-start-0-alt'}),'');
+  assert.equal(mk({set:{hdg:'163'}})({id:'before-start-0-1'}),'');
+});
+
+test('valHTML shows runway heading as a blue hint below the Pre-start HEADING text',()=>{
+  const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
+  const it={id:'before-start-0-hdg',v:'RUNWAY HEADING'};
+  assert.equal(mkVal({set:{hdg:'163'},vals:{}})(it),'RUNWAY HEADING<small class="vh">HDG 163°</small>');
+  const empty=mkVal({set:{hdg:''},vals:{}})(it);
+  assert.equal(empty,'RUNWAY HEADING');
+  assert.equal(empty.includes('<small class="vh">'),false);
+});
+
 test('hintOf shows landing flaps and VREF for the Descent CDU step',()=>{
   const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
   if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');

@@ -547,6 +547,7 @@ function cduHTML(){const z=S.set||{},fl=S.flight||{},sp=(l,v,c)=>v?`<span${c?` c
  return h?`<div class="cdu">${h}<div class="cdun">Weights and fuel in thousands of LB.</div>${wb}</div>`:`<div class="cdu cdu0">${wb}</div>`}
 function hintOf(it){const z=S.set||{};switch(it.id){
  case 'preflight-0-12':return '';
+  case 'before-start-0-hdg':{const n=+String(z.hdg||'').trim();return isFinite(n)&&n>=1&&n<=360?'HDG '+String(Math.round(n)).padStart(3,'0')+'°':''}
   case 'before-taxi-0-0':case 'before-taxi-1-2':{const a=ofpAice(z.aice);return a?'ENG '+a:''}
   case 'before-taxi-0-2':return z.toflaps?'FLAPS '+z.toflaps:'';
   case 'before-start-0-1':{const b=String(z.v2||'').trim(),n=+b;if(!isFinite(n)||n<100||n>250)return '';const a=Math.round(n*0.1);return b+' + '+a+' = '+Math.round(n+a)}
