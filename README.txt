@@ -58,6 +58,8 @@ WHAT'S NEW IN 3.0
 - New steps: panel and flood lights, wing light for taxi, verify the
   wheel chocks are removed before pushback, and pack switches AUTO or OFF
   per the performance data for takeoff.
+- Lineup now has an AUTOPILOT step to arm LNAV and VNAV on the MCP
+  before takeoff clearance.
 - ATC communications: ATIS and IFR clearance steps in Preflight, ground
   power request in Ground power, runway crossing clearance in Taxi, and
   line up and takeoff clearance in Lineup. Radio tuning and clearance

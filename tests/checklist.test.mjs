@@ -71,6 +71,15 @@ test('new ATC steps exist in the expected order',()=>{
   assert.ok(!ORDER['Line up'].includes('takeoff-0-6'));
 });
 
+test('Lineup arms LNAV and VNAV on the MCP before takeoff clearance',()=>{
+  const lineup=ORDER['Lineup'];
+  const id='before-takeoff-2-0-ap';
+  assert.equal(ITEMS[id]?.t,'AUTOPILOT');
+  assert.deepEqual(ITEMS[id]?.c,['rollmode','pitchmode']);
+  assert.ok(lineup.indexOf('takeoff-0-4')<lineup.indexOf(id));
+  assert.ok(lineup.indexOf(id)<lineup.indexOf('takeoff-0-6'));
+});
+
 test('critical existing item IDs keep their titles',()=>{
   const critical={
     'preflight-0-12':'CDU',
