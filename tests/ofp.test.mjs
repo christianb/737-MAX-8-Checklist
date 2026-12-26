@@ -1273,6 +1273,36 @@ test('hintOf shows takeoff flaps for the Before taxi flap lever step',()=>{
   }
 });
 
+test('hintOf shows MCP speed for the Pre-start MCP SPEED step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
+  if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
+  assert.equal(mk({set:{v2:'140'}})({id:'before-start-0-1'}),'140 + 14 = 154');
+  assert.equal(mk({set:{v2:'145'}})({id:'before-start-0-1'}),'145 + 15 = 160');
+  assert.equal(mk({set:{v2:'142'}})({id:'before-start-0-1'}),'142 + 14 = 156');
+  assert.equal(mk({set:{v2:'100'}})({id:'before-start-0-1'}),'100 + 10 = 110');
+  assert.equal(mk({set:{v2:'250'}})({id:'before-start-0-1'}),'250 + 25 = 275');
+  for(const S of [{set:{v2:''}},{set:{v2:'99'}},{set:{v2:'251'}},{set:{v2:'abc'}},{set:{}},{}]){
+    assert.equal(mk(S)({id:'before-start-0-1'}),'');
+  }
+  assert.equal(mk({set:{v2:'140'}})({id:'before-start-0-3'}),'');
+  assert.equal(mk({set:{v2:'140'}})({id:'before-start-0-2'}),'');
+});
+
+test('valHTML shows MCP speed as a blue hint below the Pre-start MCP SPEED text',()=>{
+  const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
+  const it={id:'before-start-0-1',v:'V2 + 10%'};
+  assert.equal(mkVal({set:{v2:'140'},vals:{}})(it),'V2 + 10%<small class="vh">140 + 14 = 154</small>');
+  for(const S of [{set:{v2:''},vals:{}},{set:{v2:'99'},vals:{}},{set:{v2:'abc'},vals:{}},{set:{},vals:{}}]){
+    const empty=mkVal(S)(it);
+    assert.equal(empty,'V2 + 10%');
+    assert.equal(empty.includes('<small class="vh">'),false);
+  }
+});
+
 test('hintOf shows landing flaps and VREF for the Descent CDU step',()=>{
   const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
   if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
