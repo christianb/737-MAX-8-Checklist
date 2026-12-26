@@ -1260,6 +1260,19 @@ test('hintOf shows ENG ON and ENG OFF for Before taxi anti-ice steps',()=>{
   }
 });
 
+test('hintOf shows takeoff flaps for the Before taxi flap lever step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
+  if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
+  assert.equal(mk({set:{toflaps:'5'}})({id:'before-taxi-0-2'}),'FLAPS 5');
+  assert.equal(mk({set:{toflaps:''}})({id:'before-taxi-0-2'}),'');
+  assert.equal(mk({set:{}})({id:'before-taxi-0-2'}),'');
+  assert.equal(mk({})({id:'before-taxi-0-2'}),'');
+  for(const id of ['before-taxi-0-0','before-taxi-1-2','takeoff-0-1','climb-1-2','arrival-0-0']){
+    assert.equal(mk({set:{toflaps:'5'}})({id}),'');
+  }
+});
+
 test('perfErr reports empty clipboard for both kinds',()=>{
   assert.equal(perfErr('takeoff',''),'The clipboard is empty. Copy a SimBrief TAKEOFF PERFORMANCE block first.');
   assert.equal(perfErr('takeoff','   \n  '),'The clipboard is empty. Copy a SimBrief TAKEOFF PERFORMANCE block first.');
