@@ -1351,6 +1351,27 @@ test('hintOf shows landing flaps and VREF for the Descent CDU step',()=>{
   assert.equal(mk({set:{vref:'139'},vals:{}})({id:'descent-0-2'}),'VREF 139');
 });
 
+test('hintOf shows cruise FL and landing altitude for the Preflight cabin pressurization panel step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
+  if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
+  const h=mk({set:{fl:'350',landalt:'430'}});
+  assert.equal(h({id:'preflight-0-45'}),'CRUISE FL350, LAND ALT 450 FT');
+  assert.equal(mk({set:{fl:'350'}})({id:'preflight-0-45'}),'CRUISE FL350');
+  assert.equal(mk({set:{landalt:'430'}})({id:'preflight-0-45'}),'LAND ALT 450 FT');
+  assert.equal(mk({set:{landalt:'420'}})({id:'preflight-0-45'}),'LAND ALT 400 FT');
+  assert.equal(mk({set:{landalt:'425'}})({id:'preflight-0-45'}),'LAND ALT 450 FT');
+  assert.equal(mk({set:{landalt:'-11'}})({id:'preflight-0-45'}),'LAND ALT 0 FT');
+  assert.equal(mk({set:{landalt:'0'}})({id:'preflight-0-45'}),'LAND ALT 0 FT');
+  assert.equal(mk({set:{landalt:''}})({id:'preflight-0-45'}),'');
+  assert.equal(mk({set:{landalt:'abc'}})({id:'preflight-0-45'}),'');
+  assert.equal(mk({set:{fl:'350',landalt:'abc'}})({id:'preflight-0-45'}),'CRUISE FL350');
+  assert.equal(mk({set:{}})({id:'preflight-0-45'}),'');
+  assert.equal(mk({})({id:'preflight-0-45'}),'');
+  assert.equal(h({id:'descent-0-2'}),'');
+  assert.equal(h({id:'before-taxi-0-2'}),'');
+});
+
 test('valHTML shows landing flaps and VREF as a blue hint below the Descent CDU text',()=>{
   const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
   if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
