@@ -22,7 +22,9 @@ WHAT'S NEW IN 3.0
   TAKEOFF PERFORMANCE block and press Read
   takeoff from SimBrief in Takeoff Performance to fill takeoff flaps,
   takeoff thrust (THRUST TO, TO-1 or TO-2), V1, VR, V2, QNH, runway
-  heading, runway slope, runway wind, SEL temperature and OAT. Copy a
+  heading, runway slope, runway wind, SEL temperature, OAT and anti-ice
+  setting. The Before taxi anti-ice step shows ON or OFF from the
+  takeoff/OFP anti-ice setting. Copy a
   LANDING PERFORMANCE block and press Read landing from
   SimBrief in Arrival data to fill landing runway, Arrival QNH, landing
   flaps, VREF and autobrake. Minimums stay from your chart. Allow
