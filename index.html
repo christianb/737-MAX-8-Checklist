@@ -555,7 +555,7 @@ function hintOf(it){const z=S.set||{};switch(it.id){
  case 'arrival-0-0':return z.tl?'TRANS LEVEL '+z.tl+' FT':'';
  case 'preflight-0-45':return z.fl?'CRUISE FL'+z.fl:'';
  case 'takeoff-0-1':return z.rwy?'RWY '+z.rwy:'';}return''}
-function valHTML(it){if(!it.v.includes('___')){const h=hintOf(it);if((it.id==='descent-0-2'||it.id==='descent-0-5')&&h)return esc(h)+`<small class="vh">${esc(it.v)}</small>`;return esc(it.v)+(h?`<small class="vh">${esc(h)}</small>`:'')}const p=it.v.split('___');let k=0,lab=p[0],notes=[],fs='';
+function valHTML(it){if(!it.v.includes('___')){const h=hintOf(it);return esc(it.v)+(h?`<small class="vh">${esc(h)}</small>`:'')}const p=it.v.split('___');let k=0,lab=p[0],notes=[],fs='';
  const cl=lab.split(',');lab=cl.pop().trim();if(cl.length)notes.push(cl.join(',').trim());
  for(let i=1;i<p.length;i++){let suf='',next='';const s=p[i];if(i===p.length-1){const c=s.split(',');suf=c.shift().trim();if(c.length)notes.push(c.join(',').trim())}else if(s.includes(',')){const c=s.split(',');suf=c.shift().trim();next=c.pop().trim()}else next=s.trim();
   const id=`${it.id}-v${k++}`;fs+=`<label class="fld">${lab?`<span>${esc(lab)}</span>`:''}<input id="${id}" data-v="${id}" aria-label="${esc(it.t+' '+lab)}" value="${esc(S.vals[id]||autoVal(it,lab))}">${suf?`<span>${esc(suf)}</span>`:''}</label>`;lab=next}
