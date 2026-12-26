@@ -549,15 +549,17 @@ function hintOf(it){const z=S.set||{};switch(it.id){
  case 'preflight-0-12':return '';
   case 'before-taxi-0-0':case 'before-taxi-1-2':{const a=ofpAice(z.aice);return a?'ENG '+a:''}
   case 'before-taxi-0-2':return z.toflaps?'FLAPS '+z.toflaps:'';
+  case 'descent-0-2':{const f=String(z.ldgflaps||'').trim(),v=String((S.vals&&S.vals['descent-1-3-v0'])||z.vref||'').trim();return[f?'FLAPS '+f:'',v?'VREF '+v:''].filter(Boolean).join(', ')}
  case 'climb-1-2':return z.ta?'TRANS ALT '+z.ta:'';
  case 'arrival-0-0':return z.tl?'TRANS LEVEL '+z.tl+' FT':'';
  case 'preflight-0-45':return z.fl?'CRUISE FL'+z.fl:'';
  case 'takeoff-0-1':return z.rwy?'RWY '+z.rwy:'';}return''}
-function valHTML(it){if(!it.v.includes('___')){const h=hintOf(it);return esc(it.v)+(h?`<small class="vh">${esc(h)}</small>`:'')}const p=it.v.split('___');let k=0,lab=p[0],notes=[],fs='';
+function valHTML(it){if(!it.v.includes('___')){const h=hintOf(it);if(it.id==='descent-0-2'&&h)return esc(h)+`<small class="vh">${esc(it.v)}</small>`;return esc(it.v)+(h?`<small class="vh">${esc(h)}</small>`:'')}const p=it.v.split('___');let k=0,lab=p[0],notes=[],fs='';
  const cl=lab.split(',');lab=cl.pop().trim();if(cl.length)notes.push(cl.join(',').trim());
  for(let i=1;i<p.length;i++){let suf='',next='';const s=p[i];if(i===p.length-1){const c=s.split(',');suf=c.shift().trim();if(c.length)notes.push(c.join(',').trim())}else if(s.includes(',')){const c=s.split(',');suf=c.shift().trim();next=c.pop().trim()}else next=s.trim();
   const id=`${it.id}-v${k++}`;fs+=`<label class="fld">${lab?`<span>${esc(lab)}</span>`:''}<input id="${id}" data-v="${id}" aria-label="${esc(it.t+' '+lab)}" value="${esc(S.vals[id]||autoVal(it,lab))}">${suf?`<span>${esc(suf)}</span>`:''}</label>`;lab=next}
  return`<div class="flds">${fs}</div>${notes.length?`<div class="fnote">${esc(notes.join(', '))}</div>`:''}`}
+function syncStepVals(){const m=$('#main');if(!m)return;const ae=document.activeElement;$$('.it[data-id]',m).forEach(li=>{if(ae&&li.contains(ae))return;const it=ITEMS[li.dataset.id];if(!it)return;const v=li.querySelector('.val');if(v)v.innerHTML=valHTML(it)});const f=m.querySelector('.flv');if(f&&S.ui==='flow'&&!(ae&&f.contains(ae))){const a=flowItems(),it=a[flowIdx(a)];if(it)f.innerHTML=valHTML(it)}}
 function planeHTML(){return`<div class="stopw">${planeSVG()}${stopCard()}</div>`}
 function planeSVG(){const a=items(PH.exterior);return`<svg class="plane" viewBox="0 0 320 420" role="img" aria-label="Top view of the airplane with numbered walkaround stops"><path class="b1" d="M160 28c9 0 15 16 15 34v262c0 26-7 52-15 64-8-12-15-38-15-64V62c0-18 6-34 15-34z"/><path class="b1" d="M175 138l131 86v12l-131-30zM145 138L14 224v12l131-30z"/><path class="b1" d="M172 346l52 34v8l-52-16zM148 346l-52 34v8l52-16z"/><ellipse class="b1" cx="222" cy="172" rx="8" ry="19"/><ellipse class="b1" cx="98" cy="172" rx="8" ry="19"/>${a.map(i=>`<g class="${S.done[i.id]?'d':''}${i.id===selId?' s':''}" data-stop="${i.id}"><circle class="hit" cx="${i.o.x}" cy="${i.o.y}" r="16"/><circle cx="${i.o.x}" cy="${i.o.y}" r="9"/><text x="${i.o.x}" y="${i.o.y}">${i.no}</text></g>`).join('')}</svg>`}
 const simple=()=>S.view==='simple',mapOn=()=>S.map!==false;
@@ -1223,7 +1225,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;if(l
  if(t.closest('.dtl'))return;
  const b=t.closest('.b');if(b){const id=b.closest('.it').dataset.id;if(!ITEMS[id])return;if(cur==='exterior'){selId=id;render();return}toggleD(id)}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){S.flight=S.flight||{};S.flight[t.dataset.f]=t.value;save();const fs=$('#fstrip .fsum');if(fs)fs.innerHTML=fsumHTML()}if(t.dataset.v){S.vals[t.dataset.v]=t.value;save()}if(t.id==='q'){query=t.value;zoneF=null;$('#ctls').innerHTML=ctlList()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){S.flight=S.flight||{};S.flight[t.dataset.f]=t.value;save();const fs=$('#fstrip .fsum');if(fs)fs.innerHTML=fsumHTML()}if(t.dataset.v){S.vals[t.dataset.v]=t.value;save();syncStepVals()}if(t.id==='q'){query=t.value;zoneF=null;$('#ctls').innerHTML=ctlList()}});
 document.addEventListener('keydown',e=>{if(lchA){if(e.key==='Escape'){e.preventDefault();lchClose(true);return}if(e.key==='Tab'){const f=$$('#lchp button'),i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?f.length-1:1))%f.length].focus();return}}const tag=e.target.tagName,cl0=e.target.closest?e.target:document.body,inter=cl0.closest('button,a,summary,input,textarea,select,[role=button],[tabindex]:not([tabindex="-1"])'),mod=e.ctrlKey||e.metaKey||e.altKey,fo=!$('#find').hidden;
  if((e.key==='Enter'||e.key===' ')&&cl0.matches('g[data-pc]')){e.preventDefault();cl0.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}
  if(e.key==='Escape'&&$('#side').classList.contains('open')){closeMenu();return}
@@ -1239,7 +1241,7 @@ let wide=narrow();addEventListener('resize',()=>{if(narrow()!==wide){wide=narrow
 mig21();if(migFuelAll(S))save();applyTheme();render();stamp();
 
 $('#fq').addEventListener('input',e=>{$('#fres').innerHTML=findRes(e.target.value)});
-document.addEventListener('input',e=>{const x=e.target;if(x.dataset&&x.dataset.set){S.set=S.set||{};S.set[x.dataset.set]=x.value;if(['no','from','to'].includes(x.dataset.set)){S.flight=S.flight||{};S.flight[x.dataset.set]=x.value}save();{const fs=$('#fstrip .fsum');if(fs)fs.innerHTML=fsumHTML()}$$('[data-v]').forEach(i=>{if(S.vals[i.dataset.v])return;const it=ITEMS[i.dataset.v.replace(/-v\d+$/,'')];if(it)i.value=autoVal(it,(i.getAttribute('aria-label')||'').slice(it.t.length+1))})}if(x.id==='prd'){pr.t=x.value}});
+document.addEventListener('input',e=>{const x=e.target;if(x.dataset&&x.dataset.set){S.set=S.set||{};S.set[x.dataset.set]=x.value;if(['no','from','to'].includes(x.dataset.set)){S.flight=S.flight||{};S.flight[x.dataset.set]=x.value}save();{const fs=$('#fstrip .fsum');if(fs)fs.innerHTML=fsumHTML()}$$('[data-v]').forEach(i=>{if(S.vals[i.dataset.v])return;const it=ITEMS[i.dataset.v.replace(/-v\d+$/,'')];if(it)i.value=autoVal(it,(i.getAttribute('aria-label')||'').slice(it.t.length+1))});syncStepVals()}if(x.id==='prd'){pr.t=x.value}});
 function resumeToast(){try{if(Object.keys(S.done).length){const a=flow().flatMap(id=>items(PH[id])),n=a.find(x=>!S.done[x.id]);if(n){const k=$('#toast');k.classList.remove('err','ok');k.innerHTML=`Resume at ${esc(n.p.t)} <button type="button" id="resume">Resume</button>`;k.hidden=false;k.dataset.res=n.p.id;clearTimeout(undoT);undoT=setTimeout(()=>{k.hidden=true},12000)}}}catch(e){}}
 /* on open without a #page: the tour once per version (unless turned off), then the lost-ticks or resume note */
 {const after=()=>{if(lost21)lostMsg();else if(!location.hash||tourAuto)resumeToast()};var tourAuto=!location.hash&&!S.tourOff&&S.tour!==VER;if(tourAuto)setTimeout(()=>tourStart(after),300);else if(lost21)lostMsg();else if(!location.hash)resumeToast()}

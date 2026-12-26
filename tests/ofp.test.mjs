@@ -1273,6 +1273,74 @@ test('hintOf shows takeoff flaps for the Before taxi flap lever step',()=>{
   }
 });
 
+test('hintOf shows landing flaps and VREF for the Descent CDU step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
+  if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
+  const h=mk({set:{ldgflaps:'30',vref:'139'}});
+  assert.equal(h({id:'descent-0-2'}),'FLAPS 30, VREF 139');
+  assert.equal(mk({set:{ldgflaps:'30'}})({id:'descent-0-2'}),'FLAPS 30');
+  assert.equal(mk({set:{vref:'139'}})({id:'descent-0-2'}),'VREF 139');
+  assert.equal(mk({set:{}})({id:'descent-0-2'}),'');
+  assert.equal(mk({})({id:'descent-0-2'}),'');
+  assert.equal(h({id:'descent-0-1'}),'');
+  assert.equal(h({id:'before-taxi-0-2'}),'');
+  const ov=mk({set:{ldgflaps:'30',vref:'139'},vals:{'descent-1-3-v0':'145'}});
+  assert.equal(ov({id:'descent-0-2'}),'FLAPS 30, VREF 145');
+  assert.equal(mk({set:{ldgflaps:'30',vref:'139'},vals:{'descent-1-3-v0':''}})({id:'descent-0-2'}),'FLAPS 30, VREF 139');
+  assert.equal(mk({set:{ldgflaps:'30'},vals:{'descent-1-3-v0':'145'}})({id:'descent-0-2'}),'FLAPS 30, VREF 145');
+  assert.equal(mk({set:{},vals:{'descent-1-3-v0':'145'}})({id:'descent-0-2'}),'VREF 145');
+  assert.equal(mk({set:{vref:'139'},vals:{}})({id:'descent-0-2'}),'VREF 139');
+});
+
+test('valHTML shows landing flaps and VREF as the Descent CDU step main value',()=>{
+  const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
+  const it={id:'descent-0-2',v:'SET LANDING FLAPS AND VREF'};
+  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{}})(it),'FLAPS 30, VREF 139<small class="vh">SET LANDING FLAPS AND VREF</small>');
+  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{'descent-1-3-v0':'145'}})(it),'FLAPS 30, VREF 145<small class="vh">SET LANDING FLAPS AND VREF</small>');
+  assert.equal(mkVal({set:{ldgflaps:'30'},vals:{}})(it),'FLAPS 30<small class="vh">SET LANDING FLAPS AND VREF</small>');
+  assert.equal(mkVal({set:{vref:'139'},vals:{}})(it),'VREF 139<small class="vh">SET LANDING FLAPS AND VREF</small>');
+  const empty=mkVal({set:{},vals:{}})(it);
+  assert.equal(empty,'SET LANDING FLAPS AND VREF');
+  assert.equal(empty.includes('<small class="vh">'),false);
+  const mkStub=(S,hintOf)=>new Function('S','esc','autoVal','hintOf',`${src.slice(vs,ve)}\nreturn valHTML;`)(S,esc,()=>'',hintOf);
+  assert.equal(mkStub({},()=>'FLAPS 5')({id:'before-taxi-0-2',v:'SET FLAPS'}),'SET FLAPS<small class="vh">FLAPS 5</small>');
+});
+
+test('syncStepVals refreshes visible step values and hints without touching focused rows or using render',()=>{
+  const vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(vs<0||ve<0)throw new Error('Could not extract valHTML and syncStepVals from index.html');
+  const slice=src.slice(vs,ve);
+  const ITEMS={'descent-0-2':{id:'descent-0-2',t:'CDU',v:'SET LANDING FLAPS AND VREF'},'descent-1-3':{id:'descent-1-3',t:'LANDING DATA',v:'VREF ___, MINIMUMS ___'}};
+  const hintOf=it=>it.id==='descent-0-2'?'FLAPS 30, VREF 139':'';
+  const esc=s=>String(s);
+  const run=(S,rows,active,flv,flowItems,flowIdx)=>{
+    const main={querySelector:sel=>sel==='.flv'?flv:null};
+    const $=sel=>sel==='#main'?main:null;
+    const $$=()=>rows;
+    const document={activeElement:active};
+    new Function('S','esc','autoVal','hintOf','$','$$','document','ITEMS','flowItems','flowIdx',`${slice}\nreturn syncStepVals;`)(S,esc,()=>'',hintOf,$,$$,document,ITEMS,flowItems,flowIdx)();
+  };
+  const mkRow=(id,contains=()=>false)=>{const val={innerHTML:'keep'};return{dataset:{id},val,querySelector:sel=>sel==='.val'?val:null,contains}};
+  const row0=mkRow('descent-0-2');
+  const activeRow={};
+  const row1=mkRow('descent-1-3',x=>x===activeRow);
+  const S={ui:'checklist',set:{ldgflaps:'30',vref:'139'},vals:{}};
+  run(S,[row0,row1],activeRow,null,()=>[],()=>0);
+  assert.equal(row0.val.innerHTML,'FLAPS 30, VREF 139<small class="vh">SET LANDING FLAPS AND VREF</small>');
+  assert.equal(row1.val.innerHTML,'keep');
+  const row2=mkRow('descent-0-2',x=>x===activeRow);
+  run(S,[row2],activeRow,null,()=>[],()=>0);
+  assert.equal(row2.val.innerHTML,'keep');
+  const flv={innerHTML:'keep',contains:()=>false};
+  const cdItem=ITEMS['descent-0-2'];
+  run({ui:'flow',set:{ldgflaps:'30',vref:'139'},vals:{}},[],null,flv,()=>[cdItem],()=>0);
+  assert.equal(flv.innerHTML,'FLAPS 30, VREF 139<small class="vh">SET LANDING FLAPS AND VREF</small>');
+});
+
 test('perfErr reports empty clipboard for both kinds',()=>{
   assert.equal(perfErr('takeoff',''),'The clipboard is empty. Copy a SimBrief TAKEOFF PERFORMANCE block first.');
   assert.equal(perfErr('takeoff','   \n  '),'The clipboard is empty. Copy a SimBrief TAKEOFF PERFORMANCE block first.');
