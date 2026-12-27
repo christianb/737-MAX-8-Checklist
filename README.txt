@@ -15,10 +15,13 @@ WHAT'S NEW IN 3.0
   Flight setup and press Import latest flight to fill the route,
   runways, departure SID and transition, STAR and STAR transition, fuel,
   ZFW, reserves, cost index, cruise wind, ISA deviation, transition
-  levels, landing altitude, Arrival QNH, takeoff OAT and CDU data.
-  Takeoff and landing performance outputs stay empty after import; their
-  values come from the actual SimBrief Performance & Tools calculations,
-  not the flight plan. OAT comes from the takeoff weather. Copy a
+  levels, landing altitude, Arrival QNH, takeoff OAT and CDU data. When
+  the SimBrief flight plan includes Runway Analysis, takeoff and landing
+  performance also fill automatically: takeoff flaps, takeoff thrust
+  (THRUST TO, TO-1 or TO-2), V1, VR, V2, SEL temperature, runway
+  heading, runway slope, runway wind, QNH, anti-ice, landing flaps,
+  VREF and autobrake. Values changed in SimBrief's separate Performance &
+  Tools calculators are not in the shared flight plan; copy a
   TAKEOFF PERFORMANCE block and press Read
   takeoff from SimBrief in Takeoff Performance to fill takeoff flaps,
   takeoff thrust (THRUST TO, TO-1 or TO-2), V1, VR, V2, QNH, runway
@@ -32,9 +35,9 @@ WHAT'S NEW IN 3.0
   the landing flaps, VREF and selected autobrake in blue below the
   step text, from landing data or the LANDING DATA step. The Pre-start
   MCP SPEED step shows the V2 value plus its rounded 10%, then the rounded
-   final speed (for example 140 + 14 = 154). The Pre-start HEADING step
-   shows the runway heading (for example HDG 163°). Minimums stay from your
-   chart. Allow
+  final speed (for example 140 + 14 = 154). The Pre-start HEADING step
+  shows the runway heading (for example HDG 163°). Minimums stay from your
+  chart. Allow
   clipboard permission if your browser asks or blocks the read. The CDU
   step shows imported values by CDU page. No password is needed. Weights
   and fuel in Loading are in 1000 LB; SimBrief plans in KG are converted
