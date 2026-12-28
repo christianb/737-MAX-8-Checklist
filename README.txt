@@ -105,8 +105,11 @@ USING IT
 - Clear in the top bar clears ticks only; Clear in Settings clears the
   whole flight.
 - For a next leg, choose Turnaround in Flight setup or Settings.
-- In Flow view on a computer, Space means done, the left arrow goes back
-  and S skips.
+- In Checklist view on a computer, the next open step is selected. Enter
+  ticks it and moves to the next one, the up and down arrows move, Space
+  ticks, and the right arrow opens details.
+- In Flow view on a computer, Space or Enter means done, the left arrow
+  goes back and S skips.
 
 YOUR PROGRESS
 Progress saves in your browser on this computer, so a refresh keeps it.
