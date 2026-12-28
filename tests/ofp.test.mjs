@@ -1535,6 +1535,21 @@ test('hintOf shows runway heading for the Pre-start HEADING step',()=>{
   assert.equal(mk({set:{hdg:'163'}})({id:'before-start-0-1'}),'');
 });
 
+test('hintOf shows runway heading for the Lineup MCP HEADING step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
+  if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
+  const it={id:'before-takeoff-2-0-hdg'};
+  assert.equal(mk({set:{hdg:'163'}})(it),'HDG 163°');
+  assert.equal(mk({set:{hdg:'360'}})(it),'HDG 360°');
+  for(const S of [{set:{hdg:''}},{set:{}},{}]){
+    assert.equal(mk(S)(it),'');
+  }
+  for(const hdg of ['0','361','-1','abc']){
+    assert.equal(mk({set:{hdg}})(it),'');
+  }
+});
+
 test('valHTML shows runway heading as a blue hint below the Pre-start HEADING text',()=>{
   const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
   if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');

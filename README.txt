@@ -63,7 +63,8 @@ WHAT'S NEW IN 3.0
   wheel chocks are removed before pushback, and pack switches AUTO or OFF
   per the performance data for takeoff.
 - Lineup now has an AUTOPILOT step to arm LNAV and VNAV on the MCP
-  before takeoff clearance.
+  before takeoff clearance, and an MCP HEADING step that shows the
+  runway heading to set from SimBrief or Flight setup.
 - ATC communications: ATIS and IFR clearance steps in Preflight, ground
   power request in Ground power, runway crossing clearance in Taxi, and
   line up and takeoff clearance in Lineup. Radio tuning and clearance
