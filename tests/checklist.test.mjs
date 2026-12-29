@@ -68,6 +68,8 @@ test('new ATC steps exist in the expected order',()=>{
   assert.equal(lineup[0],'before-takeoff-2-0-0');
   assert.equal(ITEMS['takeoff-0-6']?.t,'TAKEOFF CLEARANCE');
   assert.equal(lineup[lineup.length-1],'takeoff-0-6');
+  assert.equal(ITEMS['before-takeoff-2-0-taxi']?.t,'TAXI LIGHTS');
+  assert.equal(lineup[lineup.indexOf('before-takeoff-2-0-taxi')-1],'before-takeoff-2-0-3');
   assert.ok(!ORDER['Line up'].includes('takeoff-0-6'));
 });
 
