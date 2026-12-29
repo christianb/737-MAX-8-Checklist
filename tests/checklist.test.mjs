@@ -61,7 +61,7 @@ test('new ATC steps exist in the expected order',()=>{
   const taxi=ORDER['Taxi'];
   assert.ok(ITEMS['taxi-0-rwycross']?.t==='RUNWAY CROSSING CLEARANCE');
   assert.ok(!taxi.includes('taxi-0-0'));
-  assert.ok(taxi.indexOf('taxi-0-rwycross')<taxi.indexOf('taxi-0-w1'));
+  assert.equal(taxi[taxi.length-1],'taxi-0-rwycross');
 
   const lineup=ORDER['Lineup'];
   assert.ok(!Object.hasOwn(ITEMS,'before-takeoff-2-0-lineup'));
