@@ -54,6 +54,12 @@ test('new ATC steps exist in the expected order',()=>{
   assert.ok(ITEMS['gpu-power-0-gpureq']?.t==='GROUND POWER');
   assert.ok(gpu.indexOf('gpu-power-0-gpureq')<gpu.indexOf('gpu-power-0-1'));
 
+  const pushback=ORDER['Pushback'];
+  assert.equal(ITEMS['pushback-0-3']?.t,'PUSHBACK AND ENGINE START CLEARANCE');
+  assert.equal(pushback[0],'pushback-0-3');
+  assert.ok(!Object.hasOwn(ITEMS,'engine-start-0-0'));
+  assert.equal(ORDER['Engine start'][0],'engine-start-0-1');
+
   const beforeTaxi=ORDER['Before taxi procedure'];
   assert.equal(ITEMS['taxi-0-0']?.t,'TAXI CLEARANCE');
   assert.ok(beforeTaxi.indexOf('before-taxi-0-7')<beforeTaxi.indexOf('taxi-0-0'));

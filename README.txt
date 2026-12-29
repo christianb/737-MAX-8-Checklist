@@ -67,9 +67,10 @@ WHAT'S NEW IN 3.0
   runway heading to set from SimBrief or Flight setup, and turns the
   taxi lights off below the runway turnoff lights step.
 - ATC communications: ATIS and IFR clearance steps in Preflight, ground
-  power request in Ground power, runway crossing clearance in Taxi, and
-  takeoff clearance in Lineup. Radio tuning and clearance
-  readback details are updated.
+  power request in Ground power, pushback and engine start clearance at
+  the top of Pushback, runway crossing clearance in Taxi, and takeoff
+  clearance in Lineup. Radio tuning and clearance readback details are
+  updated.
 - Open steps: one drop-down at the top of the page lists every step left
   open on earlier pages, ready to tick. Skip a step in Checklist view
   from its details.
