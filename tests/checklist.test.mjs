@@ -90,6 +90,15 @@ test('After takeoff shows all steps in a single card',()=>{
   ]);
 });
 
+test('Climb shows all steps in a single card',()=>{
+  const p=PHASES.find(x=>x.id==='climb');
+  assert.equal(p.lists.length,1);
+  assert.equal(p.lists[0].t,'Climb');
+  assert.deepEqual(ORDER['Climb'],[
+    'climb-0-0','climb-0-1','climb-0-2','climb-1-0','climb-1-1','climb-1-2'
+  ]);
+});
+
 test('Lineup arms LNAV and VNAV on the MCP before takeoff clearance',()=>{
   const lineup=ORDER['Lineup'];
   const id='before-takeoff-2-0-ap';

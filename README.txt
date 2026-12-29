@@ -66,7 +66,8 @@ WHAT'S NEW IN 3.0
   before takeoff clearance, an MCP HEADING step that shows the
   runway heading to set from SimBrief or Flight setup, and turns the
   taxi lights off below the runway turnoff lights step.
-- Enroute/After takeoff now shows all its steps in a single card.
+- Enroute/After takeoff and Climb now show all their steps in a single
+  card each.
 - ATC communications: ATIS and IFR clearance steps in Preflight, ground
   power request in Ground power, pushback and engine start clearance at
   the top of Pushback, runway crossing clearance in Taxi, and takeoff
