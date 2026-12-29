@@ -125,7 +125,8 @@ When every step is done, the checklist offers these options for you.
 CREDIT
 Original normal procedures adapted from IFLY Boeing 737 MAX 8 Procedures,
 Checklist and Briefings by C172R on Flightsim.to. Thanks to the author.
-https://flightsim.to/addon/83643/ifly-boeing-737-max-8-procedures-checklist-and-briefings
+This checklist was taken from https://flightsim.to/addon/118458/ifly-737-max-8-interactive-checklist
+and adjusted to my personal needs.
 
 NOTICES
 Not affiliated with or endorsed by iFly, Boeing, Microsoft, SimBrief,
