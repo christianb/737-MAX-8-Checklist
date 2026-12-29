@@ -149,7 +149,7 @@ details.card>summary{min-height:3.25rem}.val input{min-height:2.25rem;font-size:
 .plane circle{r:11px}.plane circle.hit{r:17px}.plane text{font-size:11px}
 }
 /* step row layout */
-.tick{align-self:stretch;place-items:start center;padding-top:.62rem}
+.tick{align-self:stretch;place-items:center}.it:has(.dtl) .tick{place-items:start center;padding-top:.62rem}
 .b{--gut:1.75rem}
 .row{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.1rem 1rem}
 .name{position:relative;padding-left:var(--gut);flex:1 1 14rem;min-width:0}
@@ -159,7 +159,7 @@ details.card>summary{min-height:3.25rem}.val input{min-height:2.25rem;font-size:
 .val.long input{font:500 .9rem var(--sans)}
 .loc,.look{margin-left:var(--gut)}
 @media (max-width:760px){.val,.val.long{flex:1 1 100%;max-width:none;margin:.1rem 0 0;padding-left:var(--gut);text-align:left}}
-@media (pointer:coarse){.tick{padding-top:.85rem}.b{--gut:1.6rem}}
+@media (pointer:coarse){.it:has(.dtl) .tick{padding-top:.85rem}.b{--gut:1.6rem}}
 /* single details panel */
 .b.can{position:relative;padding-right:2.75rem}.b.can:hover .chev svg{stroke:var(--ink)}
 .chev{position:absolute;right:0;top:0;width:2.75rem;height:2.75rem;display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer;border-radius:.5rem}.chev svg{width:1rem;height:1rem;stroke:var(--muted);fill:none;stroke-width:2;transition:transform .12s}.chev[aria-expanded=true] svg{transform:rotate(180deg)}.chev:focus-visible{outline:.125rem solid var(--accent);outline-offset:-.25rem}
@@ -167,7 +167,7 @@ details.card>summary{min-height:3.25rem}.val input{min-height:2.25rem;font-size:
 .flds{display:flex;flex-wrap:wrap;gap:.45rem 1.1rem;margin-top:.15rem}.fld{display:inline-flex;align-items:baseline;gap:.4rem;font:500 .84rem var(--mono)}.fld input{width:5.2rem;border:0;border-bottom:1.5px solid var(--muted);background:transparent;text-align:center;font:500 .9rem var(--mono);padding:.05rem .1rem;border-radius:0}.fnote{font-size:.84rem;color:var(--muted);margin-top:.25rem}
 @media (pointer:coarse){.fld input{min-height:2.25rem;width:5.6rem}}
 .simple .it .b{padding-top:.5rem;padding-bottom:.5rem}.simple .card header{padding-top:.5rem;padding-bottom:.5rem}
-.simple .card .loc{display:none}.app.simple.nopane .inner{max-width:46rem}.simple .tick{min-height:2.6rem;padding-top:.45rem}.simple .it .b{min-height:0}.setb{margin:2px 0 4px}.setb .n{margin-left:auto;font:400 .75rem var(--sans);color:var(--muted)}
+.simple .card .loc{display:none}.app.simple.nopane .inner{max-width:46rem}.simple .tick{min-height:2.6rem}.simple .it:has(.dtl) .tick{padding-top:.45rem}.simple .it .b{min-height:0}.setb{margin:2px 0 4px}.setb .n{margin-left:auto;font:400 .75rem var(--sans);color:var(--muted)}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,auto);gap:.5rem 1.5rem;align-items:center;padding:.9rem 1rem;border-top:1px solid var(--line)}
 .fstrip{position:relative;overflow:visible;z-index:5;min-width:0}.fstrip.open{z-index:30}.fsline{min-width:0}.fsline{display:flex;align-items:center;gap:.75rem;width:100%;min-height:2.75rem;padding:.5rem 1rem;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;border-radius:inherit}.fsline:hover .fsed{text-decoration:underline}
 .fsline>b{flex:none;font-weight:600}.fsum{flex:1;min-width:0;font:500 .875rem/1.5 var(--mono);color:var(--ink);overflow-wrap:anywhere}.fsum i{font-style:normal;color:var(--muted);margin:0 .4rem}.fsum .e{font:400 .875rem var(--sans);color:var(--muted)}.fsed{flex:none;color:var(--accent);font-size:.875rem;font-weight:500}
