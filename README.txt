@@ -67,7 +67,7 @@ WHAT'S NEW IN 3.0
   runway heading to set from SimBrief or Flight setup.
 - ATC communications: ATIS and IFR clearance steps in Preflight, ground
   power request in Ground power, runway crossing clearance in Taxi, and
-  line up and takeoff clearance in Lineup. Radio tuning and clearance
+  takeoff clearance in Lineup. Radio tuning and clearance
   readback details are updated.
 - Open steps: one drop-down at the top of the page lists every step left
   open on earlier pages, ready to tick. Skip a step in Checklist view

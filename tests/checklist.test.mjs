@@ -64,8 +64,8 @@ test('new ATC steps exist in the expected order',()=>{
   assert.ok(taxi.indexOf('taxi-0-rwycross')<taxi.indexOf('taxi-0-w1'));
 
   const lineup=ORDER['Lineup'];
-  assert.ok(ITEMS['before-takeoff-2-0-lineup']?.t==='LINE UP CLEARANCE');
-  assert.equal(lineup[0],'before-takeoff-2-0-lineup');
+  assert.ok(!Object.hasOwn(ITEMS,'before-takeoff-2-0-lineup'));
+  assert.equal(lineup[0],'before-takeoff-2-0-0');
   assert.equal(ITEMS['takeoff-0-6']?.t,'TAKEOFF CLEARANCE');
   assert.equal(lineup[lineup.length-1],'takeoff-0-6');
   assert.ok(!ORDER['Line up'].includes('takeoff-0-6'));
@@ -119,7 +119,7 @@ test('panel state step IDs resolve and use the new ATC steps consistently',()=>{
     assert.ok(rtt.skip.includes(id),id);
     assert.ok(rwy.skip.includes(id),id);
   }
-  assert.ok(rwy.skip.includes('before-takeoff-2-0-lineup'));
+  assert.ok(!rwy.skip.includes('before-takeoff-2-0-lineup'));
 });
 
 test('all item controls resolve to known controls and zones',()=>{
