@@ -79,6 +79,17 @@ test('new ATC steps exist in the expected order',()=>{
   assert.ok(!ORDER['Line up'].includes('takeoff-0-6'));
 });
 
+test('After takeoff shows all steps in a single card',()=>{
+  const p=PHASES.find(x=>x.id==='after-takeoff');
+  assert.equal(p.lists.length,1);
+  assert.equal(p.lists[0].t,'After takeoff');
+  assert.deepEqual(ORDER['After takeoff'],[
+    'after-takeoff-0-0','after-takeoff-0-1','after-takeoff-0-2',
+    'after-takeoff-1-0','after-takeoff-1-1','after-takeoff-1-2','after-takeoff-1-3',
+    'after-takeoff-2-0','after-takeoff-2-1','after-takeoff-2-2','after-takeoff-2-3','after-takeoff-2-4','after-takeoff-2-5'
+  ]);
+});
+
 test('Lineup arms LNAV and VNAV on the MCP before takeoff clearance',()=>{
   const lineup=ORDER['Lineup'];
   const id='before-takeoff-2-0-ap';
