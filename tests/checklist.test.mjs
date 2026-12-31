@@ -86,8 +86,17 @@ test('After takeoff shows all steps in a single card',()=>{
   assert.deepEqual(ORDER['After takeoff'],[
     'after-takeoff-0-0','after-takeoff-0-1','after-takeoff-0-2',
     'after-takeoff-1-0','after-takeoff-1-1','after-takeoff-1-2','after-takeoff-1-3',
-    'after-takeoff-2-0','after-takeoff-2-1','after-takeoff-2-2','after-takeoff-2-3','after-takeoff-2-4','after-takeoff-2-5'
+    'after-takeoff-2-0','after-takeoff-2-1','after-takeoff-2-2','after-takeoff-2-3','after-takeoff-2-4','after-takeoff-2-5','after-takeoff-2-6'
   ]);
+});
+
+test('After takeoff sets both engine start switches OFF',()=>{
+  for(const id of ['after-takeoff-2-5','after-takeoff-2-6']){
+    assert.match(ITEMS[id]?.t,/ENGINE START SWITCHES$/);
+  }
+  assert.ok(ITEMS['after-takeoff-2-5'].t.startsWith('LEFT'));
+  assert.ok(ITEMS['after-takeoff-2-6'].t.startsWith('RIGHT'));
+  assert.ok(ITEMS['climb-1-2']);
 });
 
 test('Climb shows all steps in a single card',()=>{

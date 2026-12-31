@@ -1545,6 +1545,21 @@ test('valHTML shows only the MCP speed value for the Pre-start MCP SPEED step',(
   }
 });
 
+test('hintOf and valHTML show the SimBrief transition altitude for the Climb ALTIMETERS step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,vs)}\nreturn hintOf;`)(S,ofpAice);
+  assert.equal(mk({set:{ta:'7000'}})({id:'climb-1-2'}),'STD AT 7000 FT');
+  assert.equal(mk({set:{ta:'5000'}})({id:'climb-1-2'}),'STD AT 5000 FT');
+  assert.equal(mk({set:{ta:''}})({id:'climb-1-2'}),'');
+  assert.equal(mk({set:{ta:'7000'}})({id:'arrival-0-0'}),'');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
+  const it={id:'climb-1-2',v:'STD AT TRANSITION ALTITUDE'};
+  assert.equal(mkVal({set:{ta:'7000'},vals:{}})(it),'STD AT 7000 FT');
+  assert.equal(mkVal({set:{},vals:{}})(it),'STD AT TRANSITION ALTITUDE');
+});
+
 test('hintOf shows runway heading for the Pre-start HEADING step',()=>{
   const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
   if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
