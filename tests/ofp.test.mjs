@@ -1553,11 +1553,16 @@ test('hintOf and valHTML show the SimBrief transition altitude for the Climb ALT
   assert.equal(mk({set:{ta:'5000'}})({id:'climb-1-2'}),'STD AT 5000 FT');
   assert.equal(mk({set:{ta:''}})({id:'climb-1-2'}),'');
   assert.equal(mk({set:{ta:'7000'}})({id:'arrival-0-0'}),'');
+  assert.equal(mk({set:{tl:'14000'}})({id:'arrival-0-0'}),'QNH AT 14000 FT');
+  assert.equal(mk({set:{tl:'6000'}})({id:'arrival-0-0'}),'QNH AT 6000 FT');
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
   const it={id:'climb-1-2',v:'STD AT TRANSITION ALTITUDE'};
   assert.equal(mkVal({set:{ta:'7000'},vals:{}})(it),'STD AT 7000 FT');
   assert.equal(mkVal({set:{},vals:{}})(it),'STD AT TRANSITION ALTITUDE');
+  const arr={id:'arrival-0-0',v:'SET QNH AT TRANSITION'};
+  assert.equal(mkVal({set:{tl:'14000'},vals:{}})(arr),'QNH AT 14000 FT');
+  assert.equal(mkVal({set:{},vals:{}})(arr),'SET QNH AT TRANSITION');
 });
 
 test('hintOf shows runway heading for the Pre-start HEADING step',()=>{
