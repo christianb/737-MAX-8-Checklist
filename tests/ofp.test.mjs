@@ -1525,10 +1525,11 @@ test('hintOf shows runway heading for the Pre-start HEADING step',()=>{
   if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
   const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
   const it={id:'before-start-0-hdg'};
-  assert.equal(mk({set:{hdg:'163'}})(it),'HDG 163°');
-  assert.equal(mk({set:{hdg:'5'}})(it),'HDG 005°');
-  assert.equal(mk({set:{hdg:360}})(it),'HDG 360°');
-  assert.equal(mk({set:{hdg:'1'}})(it),'HDG 001°');
+  assert.equal(mk({set:{hdg:'163'}})(it),'RUNWAY HEADING 163°');
+  assert.equal(mk({set:{hdg:'5'}})(it),'RUNWAY HEADING 005°');
+  assert.equal(mk({set:{hdg:360}})(it),'RUNWAY HEADING 360°');
+  assert.equal(mk({set:{hdg:'1'}})(it),'RUNWAY HEADING 001°');
+  assert.equal(mk({set:{hdg:'97'}})(it),'RUNWAY HEADING 097°');
   for(const S of [{set:{hdg:''}},{set:{hdg:'0'}},{set:{hdg:'361'}},{set:{hdg:'abc'}},{set:{}},{}]){
     assert.equal(mk(S)(it),'');
   }
@@ -1557,7 +1558,8 @@ test('valHTML shows runway heading as a blue hint below the Pre-start HEADING te
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
   const it={id:'before-start-0-hdg',v:'RUNWAY HEADING'};
-  assert.equal(mkVal({set:{hdg:'163'},vals:{}})(it),'RUNWAY HEADING<small class="vh">HDG 163°</small>');
+  assert.equal(mkVal({set:{hdg:'163'},vals:{}})(it),'RUNWAY HEADING 163°');
+  assert.equal(mkVal({set:{hdg:'97'},vals:{}})(it),'RUNWAY HEADING 097°');
   const empty=mkVal({set:{hdg:''},vals:{}})(it);
   assert.equal(empty,'RUNWAY HEADING');
   assert.equal(empty.includes('<small class="vh">'),false);

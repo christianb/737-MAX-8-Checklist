@@ -548,7 +548,7 @@ function cduHTML(){const z=S.set||{},fl=S.flight||{},sp=(l,v,c)=>v?`<span${c?` c
  return h?`<div class="cdu">${h}<div class="cdun">Weights and fuel in thousands of LB.</div>${wb}</div>`:`<div class="cdu cdu0">${wb}</div>`}
 function hintOf(it){const z=S.set||{};switch(it.id){
  case 'preflight-0-12':return '';
-  case 'before-start-0-hdg':case 'before-takeoff-2-0-hdg':{const n=+String(z.hdg||'').trim();return isFinite(n)&&n>=1&&n<=360?'HDG '+String(Math.round(n)).padStart(3,'0')+'°':''}
+  case 'before-start-0-hdg':case 'before-takeoff-2-0-hdg':{const n=+String(z.hdg||'').trim();return isFinite(n)&&n>=1&&n<=360?(it.id==='before-start-0-hdg'?'RUNWAY HEADING ':'HDG ')+String(Math.round(n)).padStart(3,'0')+'°':''}
   case 'before-taxi-0-0':case 'before-taxi-1-2':{const a=ofpAice(z.aice);return a?'ENG '+a:''}
   case 'before-taxi-0-2':return z.toflaps?'FLAPS '+z.toflaps:'';
   case 'before-start-0-1':{const b=String(z.v2||'').trim(),n=+b;if(!isFinite(n)||n<100||n>250)return '';const a=Math.round(n*0.1);return b+' (V2) + '+a+' (10%) = '+Math.round(n+a)+' KTS'}
@@ -558,7 +558,7 @@ function hintOf(it){const z=S.set||{};switch(it.id){
  case 'arrival-0-0':return z.tl?'TRANS LEVEL '+z.tl+' FT':'';
  case 'preflight-0-45':{const f=String(z.fl==null?'':z.fl).trim(),a=f===''?NaN:+f,b=String(z.landalt==null?'':z.landalt).trim(),n=b===''?NaN:+b,o=[isFinite(a)?'FLT ALT '+Math.round(a*100)+' FT':'',isFinite(n)?'LAND ALT '+Math.round(n/50)*50+' FT':''].filter(Boolean);return o.length?o.concat('MODE AUTO').join(', '):''}
  case 'takeoff-0-1':return z.rwy?'RWY '+z.rwy:'';}return''}
-function valHTML(it){if(!it.v.includes('___')){const h=hintOf(it);return (it.id==='preflight-0-45'||it.id==='before-start-0-1')&&h?esc(h):esc(it.v)+(h?`<small class="vh">${esc(h)}</small>`:'')}const p=it.v.split('___');let k=0,lab=p[0],notes=[],fs='';
+function valHTML(it){if(!it.v.includes('___')){const h=hintOf(it);return (it.id==='preflight-0-45'||it.id==='before-start-0-1'||it.id==='before-start-0-hdg')&&h?esc(h):esc(it.v)+(h?`<small class="vh">${esc(h)}</small>`:'')}const p=it.v.split('___');let k=0,lab=p[0],notes=[],fs='';
  const cl=lab.split(',');lab=cl.pop().trim();if(cl.length)notes.push(cl.join(',').trim());
  for(let i=1;i<p.length;i++){let suf='',next='';const s=p[i];if(i===p.length-1){const c=s.split(',');suf=c.shift().trim();if(c.length)notes.push(c.join(',').trim())}else if(s.includes(',')){const c=s.split(',');suf=c.shift().trim();next=c.pop().trim()}else next=s.trim();
   const id=`${it.id}-v${k++}`;fs+=`<label class="fld">${lab?`<span>${esc(lab)}</span>`:''}<input id="${id}" data-v="${id}" aria-label="${esc(it.t+' '+lab)}" value="${esc(S.vals[id]||autoVal(it,lab))}">${suf?`<span>${esc(suf)}</span>`:''}</label>`;lab=next}
