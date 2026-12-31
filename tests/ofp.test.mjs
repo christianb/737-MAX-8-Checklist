@@ -1503,6 +1503,17 @@ test('hintOf shows takeoff flaps for the Before taxi flap lever step',()=>{
   }
 });
 
+test('valHTML shows only the takeoff flaps value for the Before taxi FLAP LEVER step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
+  const it={id:'before-taxi-0-2',v:'TAKEOFF FLAPS PER CDU AND PWB'};
+  assert.equal(mkVal({set:{toflaps:'5'},vals:{}})(it),'FLAPS 5');
+  assert.equal(mkVal({set:{toflaps:'1'},vals:{}})(it),'FLAPS 1');
+  assert.equal(mkVal({set:{},vals:{}})(it),'TAKEOFF FLAPS PER CDU AND PWB');
+});
+
 test('hintOf shows MCP speed in knots for the Pre-start MCP SPEED step',()=>{
   const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
   if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
@@ -1647,7 +1658,7 @@ test('valHTML shows landing flaps and VREF as a blue hint below the Descent CDU 
   assert.equal(empty,'SET LANDING FLAPS AND VREF');
   assert.equal(empty.includes('<small class="vh">'),false);
   const mkStub=(S,hintOf)=>new Function('S','esc','autoVal','hintOf',`${src.slice(vs,ve)}\nreturn valHTML;`)(S,esc,()=>'',hintOf);
-  assert.equal(mkStub({},()=>'FLAPS 5')({id:'before-taxi-0-2',v:'SET FLAPS'}),'SET FLAPS<small class="vh">FLAPS 5</small>');
+  assert.equal(mkStub({},()=>'FLAPS 5')({id:'before-taxi-9-9',v:'SET FLAPS'}),'SET FLAPS<small class="vh">FLAPS 5</small>');
 });
 
 test('hintOf shows autobrake for the Descent autobrake step',()=>{
