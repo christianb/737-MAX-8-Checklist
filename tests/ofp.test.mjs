@@ -1659,16 +1659,16 @@ test('valHTML shows only the flight and landing altitude value for the Preflight
   assert.equal(mkVal({set:{},vals:{}})(it),'FLT ALT AND LAND ALT SET, MODE AUTO');
 });
 
-test('valHTML shows landing flaps and VREF as a blue hint below the Descent CDU text',()=>{
+test('valHTML shows only the landing flaps and VREF value for the Descent CDU step',()=>{
   const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
   if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
   const it={id:'descent-0-2',v:'SET LANDING FLAPS AND VREF'};
-  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{}})(it),'SET LANDING FLAPS AND VREF<small class="vh">FLAPS 30, VREF 139</small>');
-  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{'descent-1-3-v0':'145'}})(it),'SET LANDING FLAPS AND VREF<small class="vh">FLAPS 30, VREF 145</small>');
-  assert.equal(mkVal({set:{ldgflaps:'30'},vals:{}})(it),'SET LANDING FLAPS AND VREF<small class="vh">FLAPS 30</small>');
-  assert.equal(mkVal({set:{vref:'139'},vals:{}})(it),'SET LANDING FLAPS AND VREF<small class="vh">VREF 139</small>');
+  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{}})(it),'FLAPS 30, VREF 139');
+  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{'descent-1-3-v0':'145'}})(it),'FLAPS 30, VREF 145');
+  assert.equal(mkVal({set:{ldgflaps:'30'},vals:{}})(it),'FLAPS 30');
+  assert.equal(mkVal({set:{vref:'139'},vals:{}})(it),'VREF 139');
   const empty=mkVal({set:{},vals:{}})(it);
   assert.equal(empty,'SET LANDING FLAPS AND VREF');
   assert.equal(empty.includes('<small class="vh">'),false);
@@ -1724,7 +1724,7 @@ test('syncStepVals refreshes visible step values and hints without touching focu
   const row1=mkRow('descent-1-3',x=>x===activeRow);
   const S={ui:'checklist',set:{ldgflaps:'30',vref:'139'},vals:{}};
   run(S,[row0,row1],activeRow,null,()=>[],()=>0);
-  assert.equal(row0.val.innerHTML,'SET LANDING FLAPS AND VREF<small class="vh">FLAPS 30, VREF 139</small>');
+  assert.equal(row0.val.innerHTML,'FLAPS 30, VREF 139');
   assert.equal(row1.val.innerHTML,'keep');
   const row2=mkRow('descent-0-2',x=>x===activeRow);
   run(S,[row2],activeRow,null,()=>[],()=>0);
@@ -1732,7 +1732,7 @@ test('syncStepVals refreshes visible step values and hints without touching focu
   const flv={innerHTML:'keep',contains:()=>false};
   const cdItem=ITEMS['descent-0-2'];
   run({ui:'flow',set:{ldgflaps:'30',vref:'139'},vals:{}},[],null,flv,()=>[cdItem],()=>0);
-  assert.equal(flv.innerHTML,'SET LANDING FLAPS AND VREF<small class="vh">FLAPS 30, VREF 139</small>');
+  assert.equal(flv.innerHTML,'FLAPS 30, VREF 139');
 });
 
 test('perfErr reports empty clipboard for both kinds',()=>{
