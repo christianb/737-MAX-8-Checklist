@@ -1680,25 +1680,25 @@ test('hintOf shows autobrake for the Descent autobrake step',()=>{
   const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
   if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
   const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
-  assert.equal(mk({set:{ab:'2'}})({id:'descent-0-5'}),'AUTOBRAKE 2');
-  assert.equal(mk({set:{ab:'MAX'}})({id:'descent-0-5'}),'AUTOBRAKE MAX');
-  assert.equal(mk({set:{ab:'OFF'}})({id:'descent-0-5'}),'AUTOBRAKE OFF');
+  assert.equal(mk({set:{ab:'2'}})({id:'descent-0-5'}),'2');
+  assert.equal(mk({set:{ab:'MAX'}})({id:'descent-0-5'}),'MAX');
+  assert.equal(mk({set:{ab:'OFF'}})({id:'descent-0-5'}),'OFF');
   assert.equal(mk({set:{ab:''}})({id:'descent-0-5'}),'');
   assert.equal(mk({set:{}})({id:'descent-0-5'}),'');
   assert.equal(mk({})({id:'descent-0-5'}),'');
-  assert.equal(mk({set:{ab:'2'},vals:{'descent-1-2-v0':'3'}})({id:'descent-0-5'}),'AUTOBRAKE 3');
-  assert.equal(mk({set:{ab:'2'},vals:{'descent-1-2-v0':''}})({id:'descent-0-5'}),'AUTOBRAKE 2');
+  assert.equal(mk({set:{ab:'2'},vals:{'descent-1-2-v0':'3'}})({id:'descent-0-5'}),'3');
+  assert.equal(mk({set:{ab:'2'},vals:{'descent-1-2-v0':''}})({id:'descent-0-5'}),'2');
   assert.equal(mk({set:{ab:'2'}})({id:'descent-0-2'}),'');
   assert.equal(mk({set:{ldgflaps:'30',vref:'139'}})({id:'descent-0-5'}),'');
 });
 
-test('valHTML shows autobrake as a blue hint below the Descent autobrake text',()=>{
+test('valHTML shows only the autobrake value for the Descent autobrake step',()=>{
   const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
   if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
   const it={id:'descent-0-5',v:'1, 2, 3 OR MAX AS NEEDED'};
-  assert.equal(mkVal({set:{ab:'2'},vals:{}})(it),'1, 2, 3 OR MAX AS NEEDED<small class="vh">AUTOBRAKE 2</small>');
+  assert.equal(mkVal({set:{ab:'2'},vals:{}})(it),'2');
   const empty=mkVal({set:{ab:''},vals:{}})(it);
   assert.equal(empty,'1, 2, 3 OR MAX AS NEEDED');
   assert.equal(empty.includes('<small class="vh">'),false);
