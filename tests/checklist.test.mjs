@@ -169,6 +169,14 @@ test('all item controls resolve to known controls and zones',()=>{
   }
 });
 
+test('Before landing has LANDING FLAPS but no duplicate FLAP LEVER step',()=>{
+  const proc=ORDER['Before landing procedure'];
+  const titles=proc.map(id=>ITEMS[id]?.t);
+  assert.equal(titles.includes('FLAP LEVER'),false);
+  for(const id of ['landing-0-2','landing-0-a1','landing-0-a3'])assert.equal(ITEMS[id]?.t,'LANDING FLAPS');
+  assert.ok(!Object.hasOwn(ITEMS,'landing-0-0'));
+});
+
 test('landing clearance appears once on the Before landing page',()=>{
   const proc=ORDER['Before landing procedure'];
   const list=ORDER['Landing checklist'];
