@@ -1483,8 +1483,8 @@ test('valHTML shows only the anti-ice value for the Before taxi ANTI-ICE steps',
   const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
   for(const id of ['before-taxi-0-0','before-taxi-1-2']){
     const it={id,v:'AS REQUIRED'};
-    assert.equal(mkVal({set:{aice:'OFF'},vals:{}})(it),'ENG OFF');
-    assert.equal(mkVal({set:{aice:'ON'},vals:{}})(it),'ENG ON');
+    assert.equal(mkVal({set:{aice:'OFF'},vals:{}})(it),'<span class="av">ENG OFF</span>');
+    assert.equal(mkVal({set:{aice:'ON'},vals:{}})(it),'<span class="av">ENG ON</span>');
     assert.equal(mkVal({set:{aice:'AUTO'},vals:{}})(it),'AS REQUIRED');
     assert.equal(mkVal({set:{},vals:{}})(it),'AS REQUIRED');
   }
@@ -1509,8 +1509,8 @@ test('valHTML shows only the takeoff flaps value for the Before taxi FLAP LEVER 
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
   const it={id:'before-taxi-0-2',v:'TAKEOFF FLAPS PER CDU AND PWB'};
-  assert.equal(mkVal({set:{toflaps:'5'},vals:{}})(it),'FLAPS 5');
-  assert.equal(mkVal({set:{toflaps:'1'},vals:{}})(it),'FLAPS 1');
+  assert.equal(mkVal({set:{toflaps:'5'},vals:{}})(it),'<span class="av">FLAPS 5</span>');
+  assert.equal(mkVal({set:{toflaps:'1'},vals:{}})(it),'<span class="av">FLAPS 1</span>');
   assert.equal(mkVal({set:{},vals:{}})(it),'TAKEOFF FLAPS PER CDU AND PWB');
 });
 
@@ -1536,8 +1536,8 @@ test('valHTML shows the landing flaps and timing for the Before landing LANDING 
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
   const it={id:'landing-0-2',v:'SET AT GLIDESLOPE CAPTURE'};
-  assert.equal(mkVal({set:{ldgflaps:'30'},vals:{}})(it),'FLAPS 30, SET AT GLIDESLOPE CAPTURE');
-  assert.equal(mkVal({set:{ldgflaps:'40'},vals:{}})(it),'FLAPS 40, SET AT GLIDESLOPE CAPTURE');
+  assert.equal(mkVal({set:{ldgflaps:'30'},vals:{}})(it),'<span class="av">FLAPS 30, SET AT GLIDESLOPE CAPTURE</span>');
+  assert.equal(mkVal({set:{ldgflaps:'40'},vals:{}})(it),'<span class="av">FLAPS 40, SET AT GLIDESLOPE CAPTURE</span>');
   assert.equal(mkVal({set:{},vals:{}})(it),'SET AT GLIDESLOPE CAPTURE');
 });
 
@@ -1563,8 +1563,8 @@ test('valHTML shows only the MCP speed value for the Pre-start MCP SPEED step',(
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
   const it={id:'before-start-0-1',v:'V2 + 10%'};
-  assert.equal(mkVal({set:{v2:'162'},vals:{}})(it),'162 (V2) + 16 (10%) = 178 KTS');
-  assert.equal(mkVal({set:{v2:'140'},vals:{}})(it),'140 (V2) + 14 (10%) = 154 KTS');
+  assert.equal(mkVal({set:{v2:'162'},vals:{}})(it),'<span class="av">162 (V2) + 16 (10%) = 178 KTS</span>');
+  assert.equal(mkVal({set:{v2:'140'},vals:{}})(it),'<span class="av">140 (V2) + 14 (10%) = 154 KTS</span>');
   for(const S of [{set:{v2:''},vals:{}},{set:{v2:'99'},vals:{}},{set:{v2:'abc'},vals:{}},{set:{},vals:{}}]){
     const empty=mkVal(S)(it);
     assert.equal(empty,'V2 + 10%');
@@ -1585,10 +1585,10 @@ test('hintOf and valHTML show the SimBrief transition altitude for the Climb ALT
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
   const it={id:'climb-1-2',v:'STD AT TRANSITION ALTITUDE'};
-  assert.equal(mkVal({set:{ta:'7000'},vals:{}})(it),'STD AT 7000 FT');
+  assert.equal(mkVal({set:{ta:'7000'},vals:{}})(it),'<span class="av">STD AT 7000 FT</span>');
   assert.equal(mkVal({set:{},vals:{}})(it),'STD AT TRANSITION ALTITUDE');
   const arr={id:'arrival-0-0',v:'SET QNH AT TRANSITION'};
-  assert.equal(mkVal({set:{tl:'14000'},vals:{}})(arr),'QNH AT 14000 FT');
+  assert.equal(mkVal({set:{tl:'14000'},vals:{}})(arr),'<span class="av">QNH AT 14000 FT</span>');
   assert.equal(mkVal({set:{},vals:{}})(arr),'SET QNH AT TRANSITION');
 });
 
@@ -1615,8 +1615,8 @@ test('valHTML shows only the runway heading value for the Pre-start RUNWAY HEADI
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
   const it={id:'before-start-0-hdg',v:'RUNWAY HEADING'};
-  assert.equal(mkVal({set:{hdg:'163'},vals:{}})(it),'163°');
-  assert.equal(mkVal({set:{hdg:'97'},vals:{}})(it),'097°');
+  assert.equal(mkVal({set:{hdg:'163'},vals:{}})(it),'<span class="av">163°</span>');
+  assert.equal(mkVal({set:{hdg:'97'},vals:{}})(it),'<span class="av">097°</span>');
   const empty=mkVal({set:{hdg:''},vals:{}})(it);
   assert.equal(empty,'RUNWAY HEADING');
   assert.equal(empty.includes('<small class="vh">'),false);
@@ -1672,7 +1672,7 @@ test('valHTML shows only the flight and landing altitude value for the Preflight
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
   const it={id:'preflight-0-45',v:'FLT ALT AND LAND ALT SET, MODE AUTO'};
-  assert.equal(mkVal({set:{fl:'320',landalt:'0'},vals:{}})(it),'FLT ALT 32000 FT, LAND ALT 0 FT, MODE AUTO');
+  assert.equal(mkVal({set:{fl:'320',landalt:'0'},vals:{}})(it),'<span class="av">FLT ALT 32000 FT, LAND ALT 0 FT, MODE AUTO</span>');
   assert.equal(mkVal({set:{},vals:{}})(it),'FLT ALT AND LAND ALT SET, MODE AUTO');
 });
 
@@ -1682,10 +1682,10 @@ test('valHTML shows only the landing flaps and VREF value for the Descent CDU st
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
   const it={id:'descent-0-2',v:'SET LANDING FLAPS AND VREF'};
-  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{}})(it),'FLAPS 30, VREF 139');
-  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{'descent-1-3-v0':'145'}})(it),'FLAPS 30, VREF 145');
-  assert.equal(mkVal({set:{ldgflaps:'30'},vals:{}})(it),'FLAPS 30');
-  assert.equal(mkVal({set:{vref:'139'},vals:{}})(it),'VREF 139');
+  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{}})(it),'<span class="av">FLAPS 30, VREF 139</span>');
+  assert.equal(mkVal({set:{ldgflaps:'30',vref:'139'},vals:{'descent-1-3-v0':'145'}})(it),'<span class="av">FLAPS 30, VREF 145</span>');
+  assert.equal(mkVal({set:{ldgflaps:'30'},vals:{}})(it),'<span class="av">FLAPS 30</span>');
+  assert.equal(mkVal({set:{vref:'139'},vals:{}})(it),'<span class="av">VREF 139</span>');
   const empty=mkVal({set:{},vals:{}})(it);
   assert.equal(empty,'SET LANDING FLAPS AND VREF');
   assert.equal(empty.includes('<small class="vh">'),false);
@@ -1715,7 +1715,7 @@ test('valHTML shows only the autobrake value for the Descent autobrake step',()=
   const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const mkVal=S=>new Function('S','esc','autoVal',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'');
   const it={id:'descent-0-5',v:'1, 2, 3 OR MAX AS NEEDED'};
-  assert.equal(mkVal({set:{ab:'2'},vals:{}})(it),'2');
+  assert.equal(mkVal({set:{ab:'2'},vals:{}})(it),'<span class="av">2</span>');
   const empty=mkVal({set:{ab:''},vals:{}})(it);
   assert.equal(empty,'1, 2, 3 OR MAX AS NEEDED');
   assert.equal(empty.includes('<small class="vh">'),false);
@@ -1741,7 +1741,7 @@ test('syncStepVals refreshes visible step values and hints without touching focu
   const row1=mkRow('descent-1-3',x=>x===activeRow);
   const S={ui:'checklist',set:{ldgflaps:'30',vref:'139'},vals:{}};
   run(S,[row0,row1],activeRow,null,()=>[],()=>0);
-  assert.equal(row0.val.innerHTML,'FLAPS 30, VREF 139');
+  assert.equal(row0.val.innerHTML,'<span class="av">FLAPS 30, VREF 139</span>');
   assert.equal(row1.val.innerHTML,'keep');
   const row2=mkRow('descent-0-2',x=>x===activeRow);
   run(S,[row2],activeRow,null,()=>[],()=>0);
@@ -1749,7 +1749,7 @@ test('syncStepVals refreshes visible step values and hints without touching focu
   const flv={innerHTML:'keep',contains:()=>false};
   const cdItem=ITEMS['descent-0-2'];
   run({ui:'flow',set:{ldgflaps:'30',vref:'139'},vals:{}},[],null,flv,()=>[cdItem],()=>0);
-  assert.equal(flv.innerHTML,'FLAPS 30, VREF 139');
+  assert.equal(flv.innerHTML,'<span class="av">FLAPS 30, VREF 139</span>');
 });
 
 test('perfErr reports empty clipboard for both kinds',()=>{
