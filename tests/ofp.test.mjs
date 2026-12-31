@@ -1476,6 +1476,20 @@ test('hintOf shows ENG ON and ENG OFF for Before taxi anti-ice steps',()=>{
   }
 });
 
+test('valHTML shows only the anti-ice value for the Before taxi ANTI-ICE steps',()=>{
+  const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
+  for(const id of ['before-taxi-0-0','before-taxi-1-2']){
+    const it={id,v:'AS REQUIRED'};
+    assert.equal(mkVal({set:{aice:'OFF'},vals:{}})(it),'ENG OFF');
+    assert.equal(mkVal({set:{aice:'ON'},vals:{}})(it),'ENG ON');
+    assert.equal(mkVal({set:{aice:'AUTO'},vals:{}})(it),'AS REQUIRED');
+    assert.equal(mkVal({set:{},vals:{}})(it),'AS REQUIRED');
+  }
+});
+
 test('hintOf shows takeoff flaps for the Before taxi flap lever step',()=>{
   const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
   if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
