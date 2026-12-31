@@ -1514,6 +1514,29 @@ test('valHTML shows only the takeoff flaps value for the Before taxi FLAP LEVER 
   assert.equal(mkVal({set:{},vals:{}})(it),'TAKEOFF FLAPS PER CDU AND PWB');
 });
 
+test('hintOf shows landing flaps for the Before landing flap lever step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
+  if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');
+  const mk=S=>new Function('S','ofpAice',`${src.slice(hs,he)}\nreturn hintOf;`)(S,ofpAice);
+  assert.equal(mk({set:{ldgflaps:'30'}})({id:'landing-0-0'}),'FLAPS 30');
+  assert.equal(mk({set:{ldgflaps:'40'}})({id:'landing-0-0'}),'FLAPS 40');
+  assert.equal(mk({set:{ldgflaps:''}})({id:'landing-0-0'}),'');
+  assert.equal(mk({set:{}})({id:'landing-0-0'}),'');
+  assert.equal(mk({})({id:'landing-0-0'}),'');
+  assert.equal(mk({set:{ldgflaps:'30'}})({id:'landing-1-0'}),'');
+});
+
+test('valHTML shows only the landing flaps value for the Before landing FLAP LEVER step',()=>{
+  const hs=src.indexOf('function hintOf(it)'),vs=src.indexOf('function valHTML'),ve=src.indexOf('function planeHTML',vs);
+  if(hs<0||vs<0||ve<0)throw new Error('Could not extract hintOf and valHTML from index.html');
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const mkVal=S=>new Function('S','esc','autoVal','ofpAice',`${src.slice(hs,ve)}\nreturn valHTML;`)(S,esc,()=>'',ofpAice);
+  const it={id:'landing-0-0',v:'EXTEND PER SPEED SCHEDULE. BE STABILIZED BY 1,000 FT IMC OR 500 FT VMC'};
+  assert.equal(mkVal({set:{ldgflaps:'30'},vals:{}})(it),'FLAPS 30');
+  assert.equal(mkVal({set:{ldgflaps:'40'},vals:{}})(it),'FLAPS 40');
+  assert.equal(mkVal({set:{},vals:{}})(it),'EXTEND PER SPEED SCHEDULE. BE STABILIZED BY 1,000 FT IMC OR 500 FT VMC');
+});
+
 test('hintOf shows MCP speed in knots for the Pre-start MCP SPEED step',()=>{
   const hs=src.indexOf('function hintOf(it)'),he=src.indexOf('function valHTML',hs);
   if(hs<0||he<0)throw new Error('Could not extract hintOf from index.html');

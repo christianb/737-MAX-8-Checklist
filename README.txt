@@ -31,7 +31,9 @@ WHAT'S NEW IN 3.0
   the takeoff flaps from takeoff performance. Copy a
   LANDING PERFORMANCE block and press Read landing from
   SimBrief in Arrival data to fill landing runway, Arrival QNH, landing
-  flaps, VREF and autobrake. The Descent CDU and AUTOBRAKE steps show
+  flaps, VREF and autobrake. The Before landing FLAP LEVER step shows
+  the landing flaps from landing performance. The Descent CDU and
+  AUTOBRAKE steps show
   the landing flaps, VREF and selected autobrake in blue below the
   step text, from landing data or the LANDING DATA step. The Pre-start
   MCP SPEED step shows the V2 value plus its rounded 10%, then the rounded
